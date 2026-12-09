@@ -1,0 +1,37 @@
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #eff5ff;
+  background: #0a101d;
+  --secondary: #aab9cf;
+  --accent: #6de7ff;
+  --line: #2a3952;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 86% 9%, #182546, transparent 53%), #0a101d;
+}
+.shell { width: min(100% - 2.5rem, 61rem); margin: auto; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; min-height: 5rem; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .65rem; font-weight: 850; letter-spacing: .06em; }
+.brand img { border-radius: .6rem; }
+a { color: var(--accent); text-underline-offset: .22em; }
+a:hover { color: white; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.online { font-size: .94rem; }
+main { padding-bottom: 3rem; }
+.intro { padding: clamp(2.4rem, 8vw, 5rem) 0 clamp(2rem, 6vw, 3.75rem); }
+.eyebrow { color: var(--accent); font-weight: 650; margin: 0 0 .75rem; }
+h1 { margin: 0; font-size: clamp(2.35rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -.055em; }
+.intro-text { max-width: 35rem; font-size: clamp(1.05rem, 2.25vw, 1.25rem); color: var(--secondary); margin: 1.15rem 0 1.65rem; }
+.primary { display: inline-flex; align-items: center; min-height: 3rem; padding: .65rem 1.1rem; border-radius: .65rem; background: var(--accent); color: #09172b; text-decoration: none; font-weight: 750; }
+.primary:hover { color: #09172b; background: #a4f3ff; }
+.metadata, .grid p { color: var(--secondary); margin: .55rem 0 0; font-size: .94rem; }
+h2 { font-size: 1.35rem; margin: 0 0 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; list-style: none; padding: 0; margin: 0; }
+.grid li { background: #101b2e; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
+h3 { margin: 0; font-size: 1.12rem; }
+.grid a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: .55rem; }
+details { border-top: 1px solid var(--line); padding-top: 1.2rem; margin-top: 1.75rem; }
+summary { cursor: pointer; font-weight: 650; width: fit-content; }
+details p { color: var(--secondary); max-width: 43rem; }
