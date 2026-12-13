@@ -4,7 +4,6 @@
 
 - Страница загрузки: https://daforlck.github.io/phyzix-downloads/
 - Исходный код приложения: [app/](./app/)
-- Описание образовательного проекта и его текущих границ: [docs/PROJECT.md](./docs/PROJECT.md)
 - Инструкция по запуску и сборке: [app/README.md](./app/README.md)
 
 Для разработки перейдите в каталог `app/`. Требования к Node.js, pnpm и команды запуска описаны в `app/README.md`.
