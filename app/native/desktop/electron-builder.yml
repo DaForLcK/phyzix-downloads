@@ -1,0 +1,26 @@
+appId: org.phyzix.workshop
+productName: PHYZIX
+artifactName: PHYZIX-${version}-${os}-${arch}.${ext}
+directories:
+  output: ../releases
+files:
+  - main.cjs
+  - update.cjs
+  - web/**/*
+win:
+  icon: web/phyzix-512.png
+  target: nsis
+  publish:
+    provider: github
+    owner: DaForLcK
+    repo: phyzix-downloads
+    private: false
+mac:
+  icon: web/phyzix-512.png
+  category: public.app-category.education
+  target: dmg
+linux:
+  icon: web/phyzix-512.png
+  category: Education
+  executableName: phyzix
+  target: AppImage

@@ -1,0 +1,16 @@
+{
+  "name": "phyzix-desktop",
+  "productName": "PHYZIX",
+  "version": "1.0.10",
+  "private": true,
+  "description": "Школьный практикум по физике",
+  "author": "PHYZIX",
+  "main": "main.cjs",
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}
