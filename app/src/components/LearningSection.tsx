@@ -222,6 +222,11 @@ export default function LearningSection({ onBackToMenu }: { onBackToMenu: () => 
     }
     return true;
   };
+  const saveSetup: SaveSchoolProgress = async next => {
+    if (!await save(next)) return false;
+    showView('lesson');
+    return true;
+  };
   useEffect(() => {
     if (ready && requested && location.hash === '#lesson-workspace') {
       document.getElementById('lesson-workspace')?.scrollIntoView({ block: 'start' });
@@ -262,7 +267,7 @@ export default function LearningSection({ onBackToMenu }: { onBackToMenu: () => 
         <p className="text-slate-200">На этом устройстве есть гостевая программа.</p>
         <button className={secondary + ' mt-3'} disabled={busy} onClick={() => { void save(guest); }}>Перенести в аккаунт</button>
       </section>}
-      <Setup save={save} busy={busy} />
+      <Setup save={saveSetup} busy={busy} />
     </>}
     {program && view === 'menu' && <SectionMenu label="Разделы учебной программы" items={programSections} onSelect={showView} />}
     {program && bookmarks && view === 'notebook' && <SchoolNotebook lessons={lessons} program={program} save={save} actions={bookmarks} />}

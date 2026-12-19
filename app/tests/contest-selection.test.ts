@@ -17,21 +17,21 @@ const olympiad: PracticeTask = {
   ...short, id: 'olympiad', difficulty: 'olympiad', condition: 'Определи скорость тележки после соударения.',
 };
 
-test('short rounds keep compact hard problems and exclude multipart and olympiad problems', () => {
-  assert.deepEqual(contestTasks([short, long, olympiad], settings).map(task => task.id), ['short']);
-  assert.deepEqual(contestTasks([long, olympiad], settings), []);
-  assert.equal(contestTasks([long, olympiad], { ...settings, minutes: 20 }).length, 2);
+test('a round includes every matching task regardless of estimated solve time', () => {
+  assert.deepEqual(contestTasks([short, long, olympiad], settings).map(task => task.id).sort(), ['long', 'olympiad', 'short']);
+  assert.equal(contestTasks([long, olympiad], { ...settings, minutes: 5 }).length, 2);
+  assert.equal(contestTasks([long, olympiad], { ...settings, minutes: 30 }).length, 2);
   assert.ok(estimatedContestSeconds({ ...short, condition: 'Выведи выражение для скорости.' }) > estimatedContestSeconds(short));
 });
 
-test('a set respects the total time without duplicates or fallback to other filters', () => {
+test('a round has no task-count or total-time cap, keeps unique conditions and respects filters', () => {
   const tasks = Array.from({ length: 10 }, (_, index) => ({
     ...short, id: 'task-' + index, condition: short.condition + ' Вариант ' + index,
   }));
   const selected = contestTasks([...tasks, { ...tasks[0], id: 'duplicate' }], settings);
-  assert.equal(selected.length, 2);
+  assert.equal(selected.length, 10);
   assert.equal(new Set(selected.map(task => task.condition)).size, selected.length);
-  assert.ok(selected.reduce((total, task) => total + estimatedContestSeconds(task), 0) <= 300);
+  assert.ok(selected.reduce((total, task) => total + estimatedContestSeconds(task), 0) > 300);
   assert.deepEqual(contestTasks(tasks, { ...settings, grade: 10 }), []);
   assert.deepEqual(contestTasks(tasks, { ...settings, type: 'qualitative' }), []);
   assert.deepEqual(contestTasks(tasks, { ...settings, level: 'medium' }), []);

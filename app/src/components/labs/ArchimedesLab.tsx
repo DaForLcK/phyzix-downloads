@@ -125,7 +125,7 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onAskAI }) => {
           <div className="absolute top-3 right-3 z-10">
             {calculations.state === 'floats' && (
               <span className="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
-                ⛵ Тело плавает ({(calculations.submergedRatio * 100).toFixed(0)}% в воде)
+                ⛵ Тело плавает (погружено на {(calculations.submergedRatio * 100).toFixed(0)}%)
               </span>
             )}
             {calculations.state === 'suspended' && (
@@ -226,6 +226,8 @@ export const ArchimedesLab: React.FC<ArchimedesLabProps> = ({ onAskAI }) => {
               <span className="text-[8px] text-slate-300 font-mono">
                 {calculations.state === 'sinks'
                   ? `Вес на дне: ${calculations.netForce.toFixed(1)} Н`
+                  : calculations.state === 'suspended'
+                  ? 'Вес на дне: 0.0 Н (взвешено)'
                   : 'Вес на дне: 0.0 Н (плавает)'}
               </span>
             </div>

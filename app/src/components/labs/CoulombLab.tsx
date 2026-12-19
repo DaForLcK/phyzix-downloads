@@ -14,7 +14,7 @@ export const CoulombLab: React.FC<CoulombLabProps> = ({ onAskAI }) => {
 
   // k = 9 * 10^9 N·m²/C²
   // F = k * |q1 * q2| / r^2
-  const { forceNewtons, isAttraction } = useMemo(() => {
+  const { forceNewtons, isAttraction, hasInteraction } = useMemo(() => {
     const q1 = q1Micro * 1e-6;
     const q2 = q2Micro * 1e-6;
     const r = distanceCm * 1e-2;
@@ -26,6 +26,7 @@ export const CoulombLab: React.FC<CoulombLabProps> = ({ onAskAI }) => {
     return {
       forceNewtons: Number(f.toFixed(2)),
       isAttraction: attraction,
+      hasInteraction: q1Micro !== 0 && q2Micro !== 0,
     };
   }, [q1Micro, q2Micro, distanceCm]);
 
@@ -63,35 +64,37 @@ export const CoulombLab: React.FC<CoulombLabProps> = ({ onAskAI }) => {
     ctx.textAlign = 'center';
     ctx.fillText(`r = ${distanceCm} см`, width / 2, centerY + 68);
 
-    // Force vectors
-    const vectorLen = Math.min(60, Math.max(15, Math.sqrt(forceNewtons) * 8));
-    ctx.lineWidth = 3;
+    // Force vectors (only when the charges actually interact)
+    if (hasInteraction) {
+      const vectorLen = Math.min(60, Math.max(15, Math.sqrt(forceNewtons) * 8));
+      ctx.lineWidth = 3;
 
-    // Vector on charge 1
-    ctx.strokeStyle = isAttraction ? '#38bdf8' : '#f43f5e';
-    ctx.beginPath();
-    ctx.moveTo(x1, centerY);
-    const v1End = isAttraction ? x1 + vectorLen : x1 - vectorLen;
-    ctx.lineTo(v1End, centerY);
-    ctx.stroke();
+      // Vector on charge 1
+      ctx.strokeStyle = isAttraction ? '#38bdf8' : '#f43f5e';
+      ctx.beginPath();
+      ctx.moveTo(x1, centerY);
+      const v1End = isAttraction ? x1 + vectorLen : x1 - vectorLen;
+      ctx.lineTo(v1End, centerY);
+      ctx.stroke();
 
-    // Arrowhead 1
-    ctx.fillStyle = isAttraction ? '#38bdf8' : '#f43f5e';
-    ctx.beginPath();
-    ctx.arc(v1End, centerY, 4, 0, Math.PI * 2);
-    ctx.fill();
+      // Arrowhead 1
+      ctx.fillStyle = isAttraction ? '#38bdf8' : '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(v1End, centerY, 4, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Vector on charge 2
-    ctx.beginPath();
-    ctx.moveTo(x2, centerY);
-    const v2End = isAttraction ? x2 - vectorLen : x2 + vectorLen;
-    ctx.lineTo(v2End, centerY);
-    ctx.stroke();
+      // Vector on charge 2
+      ctx.beginPath();
+      ctx.moveTo(x2, centerY);
+      const v2End = isAttraction ? x2 - vectorLen : x2 + vectorLen;
+      ctx.lineTo(v2End, centerY);
+      ctx.stroke();
 
-    // Arrowhead 2
-    ctx.beginPath();
-    ctx.arc(v2End, centerY, 4, 0, Math.PI * 2);
-    ctx.fill();
+      // Arrowhead 2
+      ctx.beginPath();
+      ctx.arc(v2End, centerY, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Draw Charge 1
     const r1 = 16 + Math.abs(q1Micro);
@@ -121,13 +124,16 @@ export const CoulombLab: React.FC<CoulombLabProps> = ({ onAskAI }) => {
     ctx.fillStyle = '#fff';
     ctx.fillText(q2Micro > 0 ? `+${q2Micro} μC` : `${q2Micro} μC`, x2, centerY - r2 - 6);
     ctx.fillText(q2Micro > 0 ? '+' : q2Micro < 0 ? '-' : '0', x2, centerY + 4);
-  }, [q1Micro, q2Micro, distanceCm, forceNewtons, isAttraction]);
+  }, [q1Micro, q2Micro, distanceCm, forceNewtons, isAttraction, hasInteraction]);
 
   const handleAskAI = () => {
+    const interactionText = !hasInteraction
+      ? 'один из зарядов равен нулю, поэтому заряды не взаимодействуют (F = 0)'
+      : isAttraction
+      ? 'притяжение разноименных зарядов'
+      : 'отталкивание одноименных зарядов';
     const prompt = `Объясни закон Кулона для 10 класса: F = k · (|q₁ · q₂|) / r².
-Сейчас в опыте: заряд q₁ = ${q1Micro} мкКл, q₂ = ${q2Micro} мкКл, расстояние r = ${distanceCm} см. Сила взаимодействия F = ${forceNewtons} Н (${
-      isAttraction ? 'притяжение разноименных зарядов' : 'отталкивание одноименных зарядов'
-    }).
+Сейчас в опыте: заряд q₁ = ${q1Micro} мкКл, q₂ = ${q2Micro} мкКл, расстояние r = ${distanceCm} см. Сила взаимодействия F = ${forceNewtons} Н (${interactionText}).
 Объясни, как на этом эффекте работает электростатическая покраска автомобилей или емкостной сенсорный экран смартфона, выдели формулы жирным и добавь бытовой лайфхак.`;
     onAskAI(prompt);
   };
@@ -168,12 +174,18 @@ export const CoulombLab: React.FC<CoulombLabProps> = ({ onAskAI }) => {
             </span>
             <span
               className={`text-xs font-bold px-2 py-0.5 rounded-md ${
-                isAttraction
+                !hasInteraction
+                  ? 'bg-slate-700/40 text-slate-300 border border-slate-600/50'
+                  : isAttraction
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
                   : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
               }`}
             >
-              {isAttraction ? '🧲 Притяжение (+ и -)' : '⚡ Отталкивание'}
+              {!hasInteraction
+                ? '⚪ Заряды не взаимодействуют (F = 0)'
+                : isAttraction
+                ? '🧲 Притяжение (+ и -)'
+                : '⚡ Отталкивание'}
             </span>
           </div>
 

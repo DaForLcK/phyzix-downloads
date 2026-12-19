@@ -1,11 +1,9 @@
 export const platformAuthNavigation = /^\/(?:signin-with-chatgpt|signout-with-chatgpt|callback)(?:\/|\?|$)/;
-export const pageChanged = 'phyzix:page-changed';
 
 export function writePageAddress(href: string, replace = false) {
   if (location.pathname + location.search + location.hash === href) return;
   if (replace) history.replaceState(null, '', href);
   else history.pushState(null, '', href);
-  window.dispatchEvent(new Event(pageChanged));
 }
 
 type StudyAddress = { grade?: number; topic?: string; lab?: boolean; tab?: string; fromLesson?: string; lessonPractice?: string; level?: string; task?: string };

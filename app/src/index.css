@@ -355,6 +355,35 @@
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
+/* Contest statistics: animated rings, meters and answer rhythm bars. */
+.contest-ring {
+  transition: stroke-dashoffset 800ms cubic-bezier(.2, .75, .3, 1);
+}
+
+.contest-meter {
+  transition: width 700ms cubic-bezier(.2, .75, .3, 1);
+}
+
+@keyframes contest-bar-rise {
+  from { transform: scaleY(0); opacity: .35; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.contest-bar {
+  transform-origin: bottom;
+  animation: contest-bar-rise 420ms cubic-bezier(.2, .75, .3, 1) both;
+  transition: height 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contest-ring,
+  .contest-meter,
+  .contest-bar {
+    transition: none;
+    animation: none;
+  }
+}
+
 .phyzix-action:active {
   transform: scale(.975);
 }
@@ -501,6 +530,18 @@
 @keyframes phyzix-intro-exit {
   0%, 72% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes phyzix-current-flow {
+  to { stroke-dashoffset: -28; }
+}
+
+.circuit-current-flow {
+  animation: phyzix-current-flow 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit-current-flow { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

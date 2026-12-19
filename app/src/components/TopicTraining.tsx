@@ -220,7 +220,7 @@ export const TopicTraining: React.FC<TopicTrainingProps> = ({
     }
 
     const freshBankTasks = getTrainingTasksForTopic(topicId, currentTaskIds, 5);
-    const newTasks: CurrentTaskItem[] = freshBankTasks.map((t) => ({
+    let newTasks: CurrentTaskItem[] = freshBankTasks.map((t) => ({
       id: t.id,
       type: t.type,
       title: t.title,
@@ -230,6 +230,10 @@ export const TopicTraining: React.FC<TopicTrainingProps> = ({
       stepByStepSolution: t.stepByStepSolution,
       originalReplacement: t.replacementTask,
     }));
+    if (newTasks.length === 0) {
+      // Fall back to any available tasks for the topic so a retry never leaves an empty training.
+      newTasks = loadTasksFromBank(topicId, initialTasks);
+    }
 
     setActiveTasks(newTasks);
     setCurrentIndex(0);
@@ -242,6 +246,34 @@ export const TopicTraining: React.FC<TopicTrainingProps> = ({
     attemptsHistory.length > 0
       ? Math.round(attemptsHistory.reduce((a, b) => a + b, 0) / attemptsHistory.length)
       : finalScore;
+
+  if (activeTasks.length === 0) {
+    return (
+      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 text-center shadow-2xl backdrop-blur-md">
+        <h3 className="text-lg font-bold text-white mb-2">Для этой темы пока нет заданий</h3>
+        <p className="text-sm text-slate-400 mb-5">
+          Не удалось подобрать задачи для тренировки «{topicTitle}». Попробуйте обновить набор или вернуться к теории.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            onClick={handleRestart}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-lg transition-all"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Попробовать снова
+          </button>
+          {onFinish && (
+            <button
+              onClick={onFinish}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 text-slate-200 font-semibold text-xs transition-all hover:border-sky-500"
+            >
+              Вернуться к теории
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (status === 'completed') {
     return (

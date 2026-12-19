@@ -43,7 +43,7 @@ test('each control covers its skills, accepts 9 of 10 and retries with different
 
 function learningDatabase() {
   const sqlite = new DatabaseSync(':memory:');
-  for (const migration of ['0000_learning_program.sql', '0001_learning_email.sql', '0002_public_profiles_and_duels.sql', '0003_duel_ratings.sql']) {
+  for (const migration of ['0000_learning_program.sql', '0001_learning_email.sql', '0002_public_profiles_and_duels.sql', '0003_duel_ratings.sql', '0004_control_ratings.sql']) {
     sqlite.exec(readFileSync(new URL('../drizzle/' + migration, import.meta.url), 'utf8'));
   }
   return {
@@ -355,7 +355,7 @@ test('email registration assigns one case-insensitive username and gates duel ac
   const correctGuest = await (await api('/api/duel', { action: 'answer', code, index: 0, answers: ['5000 Па'] }, guest)).json();
   assert.equal(correctGuest.correct, true);
   const personalBefore = await (await api('/api/duel/rating', undefined, guest)).json();
-  assert.deepEqual(personalBefore, { me: { username: 'bob', rating: 1000, games: 0 }, leaders: [] });
+  assert.deepEqual(personalBefore, { controlKey: '8:all:all:5', me: { username: 'bob', rating: 1000, games: 0, wins: 0, draws: 0, losses: 0 }, leaders: [] });
 
   time = joined.endsAt - 1;
   const beforeDeadline = await viewFor(host);
@@ -376,12 +376,12 @@ test('email registration assigns one case-insensitive username and gates duel ac
   assert.equal(loser.result, -1);
   assert.deepEqual(winner.player, loser.opponent);
   assert.deepEqual(loser.player, winner.opponent);
-  assert.deepEqual(winner.rating, { rating: 1016, change: 16 });
-  assert.deepEqual(loser.rating, { rating: 984, change: -16 });
+  assert.deepEqual(winner.rating, { rating: 1016, change: 16, opponentRating: 984, opponentChange: -16 });
+  assert.deepEqual(loser.rating, { rating: 984, change: -16, opponentRating: 1016, opponentChange: 16 });
   const publicBoard = await (await api('/api/duel/rating')).json();
-  assert.deepEqual(publicBoard, { me: null, leaders: [
-    { username: 'alice', rating: 1016, games: 1 },
-    { username: 'bob', rating: 984, games: 1 },
+  assert.deepEqual(publicBoard, { controlKey: '7:quantitative:easy:30', me: null, leaders: [
+    { username: 'alice', rating: 1016, games: 1, wins: 1, draws: 0, losses: 0 },
+    { username: 'bob', rating: 984, games: 1, wins: 0, draws: 0, losses: 1 },
   ] });
 
   const rematch = await (await api('/api/duel', { action: 'create', settings }, host)).json();
@@ -404,7 +404,7 @@ test('email registration assigns one case-insensitive username and gates duel ac
   time = secondStart.endsAt;
   const { leaders } = await (await api('/api/duel/rating')).json();
   assert.deepEqual(leaders, [
-    { username: 'alice', rating: 1015, games: 2 },
-    { username: 'bob', rating: 985, games: 2 },
+    { username: 'alice', rating: 1015, games: 2, wins: 1, draws: 1, losses: 0 },
+    { username: 'bob', rating: 985, games: 2, wins: 0, draws: 1, losses: 1 },
   ]);
 });

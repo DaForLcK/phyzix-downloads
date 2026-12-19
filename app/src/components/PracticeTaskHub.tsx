@@ -1,5 +1,6 @@
 import { currentLiteratureSet, findSimilarLiteratureTask, isGradableLiteratureTask, literatureLevel, literatureLevels, literaturePool, literatureSetKey, matchesPracticeQuery, restartLiteratureSet, savedLiteratureSet, type LiteratureLevel, type LiteratureSelection } from '../data/literatureSets';
 import { practiceTypeCorrections } from '../data/practiceAudit';
+import { copyText } from '../utils/clipboard';
 import { pageAddress, readPageAddress } from '../utils/pageAddress';
 import { PracticeTopicConnections } from './StudyConnections';
 import { ContextHelper } from './ContextHelper';
@@ -216,6 +217,10 @@ export const PracticeTaskHub: React.FC<PracticeTaskHubProps> = ({
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   // Copied state
   const [copiedTaskId, setCopiedTaskId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   const [viewedSolutions, setViewedSolutions] = useState<Record<string, boolean>>(() => {
     try {
@@ -334,12 +339,14 @@ export const PracticeTaskHub: React.FC<PracticeTaskHubProps> = ({
     }
   };
 
-  const handleCopyTask = (task: PracticeTask) => {
+  const handleCopyTask = async (task: PracticeTask) => {
     const answer = task.acceptableAnswers.length ? `\n\nОтвет: ${task.acceptableAnswers[0]} ${task.unit || ''}` : '';
     const text = `${task.topicTitle}\n${task.title}\n\n${task.condition}${answer}`;
-    navigator.clipboard.writeText(text);
+    const ok = await copyText(text);
+    if (!ok) return;
     setCopiedTaskId(task.id);
-    setTimeout(() => setCopiedTaskId(null), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedTaskId(null), 2000);
   };
 
   const savedTasks = useMemo(() => {

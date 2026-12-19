@@ -123,7 +123,7 @@ ${isShortCircuit ? 'Внимание, в цепи режим короткого 
                 stroke={isSwitchClosed ? (isShortCircuit ? '#f43f5e' : '#38bdf8') : '#475569'}
                 strokeWidth={isShortCircuit ? 4 : 3}
                 strokeDasharray={isSwitchClosed && current > 0 ? '8 6' : undefined}
-                className={isSwitchClosed && current > 0 ? 'animate-[dash_1s_linear_infinite]' : ''}
+                className={isSwitchClosed && current > 0 ? 'circuit-current-flow' : ''}
               />
 
               {/* Battery Symbol (Top side) */}

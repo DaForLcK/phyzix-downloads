@@ -3,7 +3,6 @@ import { BackButton, SectionMenu } from './SectionMenu';
 import { pageAddress, readPageAddress } from '../utils/pageAddress';
 import { PracticeSource } from './PracticeSource';
 import { isGradableLiteratureTask } from '../data/literatureSets';
-import { FormulaBlock } from './FormulaBlock';
 import {ENGINEERING_CATALOG} from '../data/engineeringCatalog';
 import React, { useEffect, useState } from 'react';
 import { useFavorites } from '../context/FavoritesContext';
@@ -21,7 +20,6 @@ import {
   Sparkles,
   Trash2,
   ArrowRight,
-  Lightbulb,
   Award,
 } from 'lucide-react';
 
@@ -77,7 +75,9 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
   const favoriteTasksList = (favorites.tasks || [])
     .map((id) => findPracticeTask(id))
     .filter((task): task is PracticeTask => !!task && isGradableLiteratureTask(task));
-  const totalCount = savedCount - (favorites.tasks?.length ?? 0) + favoriteTasksList.length;
+  const pendingLiteratureCount = (favorites.tasks || [])
+    .filter((id) => id.includes('-source-') && !findPracticeTask(id)).length;
+  const totalCount = savedCount - (favorites.tasks?.length ?? 0) + favoriteTasksList.length + pendingLiteratureCount;
 
   if (activeFilter === 'menu') return <div className="mx-auto max-w-4xl space-y-4 lg:max-w-none">
     <BackButton onClick={onBackToMenu}>Вернуться в главное меню</BackButton>
@@ -107,6 +107,7 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
       {totalCount > 0 && activeFilter !== 'all' && activeFilter !== 'inventions' &&
         !({ topics: favoriteTopicsList, formulas: favoriteFormulasList, terms: favoriteTermsList, tasks: favoriteTasksList }[activeFilter]?.length) &&
         !(activeFilter === 'tasks' && hasLiterature && literatureStatus === 'loading') &&
+        !(activeFilter === 'tasks' && pendingLiteratureCount > 0) &&
         <p className="text-base text-slate-300">В этой категории пока ничего нет.</p>}
 
       {/* Empty State */}
@@ -221,8 +222,8 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                       </div>
 
                       <h4 className="text-sm font-bold text-white mb-2">{formula.name}</h4>
-                      <div className="mb-2">
-                        <FormulaBlock formula={formula.formula} />
+                      <div className="p-2.5 rounded-xl bg-slate-950/80 border border-sky-500/20 text-center font-mono font-extrabold text-sky-300 text-base mb-2">
+                        {formula.formula}
                       </div>
                       {formula.conditions && (
                         <p className="mb-2 text-xs leading-relaxed text-slate-300">{formula.conditions}</p>

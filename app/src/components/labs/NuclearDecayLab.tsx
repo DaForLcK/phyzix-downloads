@@ -19,14 +19,13 @@ export const NuclearDecayLab: React.FC<NuclearDecayLabProps> = ({ onAskAI }) => 
 
   const selectedIsotope = ISOTOPES[isotopeIdx];
 
-  // N(t) = N0 * 2^(-t/T)
-  const remainingAtoms = useMemo(() => {
-    const fraction = Math.pow(0.5, halfLivesPassed);
-    return Math.round(initialAtoms * fraction);
-  }, [initialAtoms, halfLivesPassed]);
-
+  // N(t) = N0 * 2^(-t/T) — keep the exact value for readouts.
+  const remainingAtoms = useMemo(() => initialAtoms * Math.pow(0.5, halfLivesPassed), [initialAtoms, halfLivesPassed]);
+  const gridRemainingAtoms = Math.round(remainingAtoms);
   const decayedAtoms = initialAtoms - remainingAtoms;
   const remainingPercent = ((remainingAtoms / initialAtoms) * 100).toFixed(1);
+  const decayedPercent = ((decayedAtoms / initialAtoms) * 100).toFixed(1);
+  const formatAtoms = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
   const handleAskAI = () => {
     const prompt = `Объясни закон радиоактивного распада для 9 и 11 классов: N = N₀ · 2^(-t/T).
@@ -78,7 +77,7 @@ export const NuclearDecayLab: React.FC<NuclearDecayLabProps> = ({ onAskAI }) => 
           {/* Visual Matrix of 100 Atoms */}
           <div className="grid grid-cols-10 gap-1.5 p-3 rounded-xl bg-slate-950 border border-slate-800 mb-4 justify-items-center">
             {Array.from({ length: 100 }).map((_, i) => {
-              const isAlive = i < remainingAtoms;
+              const isAlive = i < gridRemainingAtoms;
               return (
                 <div
                   key={i}
@@ -100,13 +99,13 @@ export const NuclearDecayLab: React.FC<NuclearDecayLabProps> = ({ onAskAI }) => 
             <div className="p-2.5 rounded-lg bg-rose-950/20 border border-rose-900/40">
               <span className="text-[10px] text-slate-400 block">Осталось активных ядер:</span>
               <strong className="text-lg font-bold text-rose-400 font-mono">
-                {remainingPercent}% ({remainingAtoms} из 100)
+                {remainingPercent}% ({formatAtoms(remainingAtoms)} из {initialAtoms})
               </strong>
             </div>
             <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Распалось ядер:</span>
               <strong className="text-lg font-bold text-slate-300 font-mono">
-                {(100 - Number(remainingPercent)).toFixed(1)}% ({decayedAtoms} из 100)
+                {decayedPercent}% ({formatAtoms(decayedAtoms)} из {initialAtoms})
               </strong>
             </div>
           </div>

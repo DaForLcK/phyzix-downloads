@@ -85,6 +85,9 @@ ${
   const refrEndX = svgCenter.x + rayLength * Math.sin(refrRad);
   const refrEndY = svgCenter.y + rayLength * Math.cos(refrRad);
 
+  // Keep the reflected-ray label inside the 400px-wide viewBox at steep angles.
+  const reflLabelOnLeft = reflEndX > 255;
+
   return (
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl backdrop-blur-sm">
       {/* Header */}
@@ -191,7 +194,13 @@ ${
                 strokeDasharray={opticsData.isTotalInternalReflection ? undefined : '3 3'}
                 filter={opticsData.isTotalInternalReflection ? 'drop-shadow(0 0 6px rgba(244, 63, 94, 0.9))' : undefined}
               />
-              <text x={reflEndX + 4} y={reflEndY} fill="#f43f5e" fontSize="10">
+              <text
+                x={reflLabelOnLeft ? reflEndX - 6 : reflEndX + 4}
+                y={reflEndY - (reflLabelOnLeft ? 6 : 0)}
+                fill="#f43f5e"
+                fontSize="10"
+                textAnchor={reflLabelOnLeft ? 'end' : 'start'}
+              >
                 Отраженный ({incidentAngleDeg}°)
               </text>
 

@@ -54,15 +54,7 @@ export const BallisticsLab: React.FC<BallisticsLabProps> = ({ onAskAI }) => {
       const dt = (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
 
-      setAnimTime((prev) => {
-        const next = prev + dt * 1.2;
-        if (next >= stats.totalTime) {
-          setIsPlaying(false);
-          return stats.totalTime;
-        }
-        return next;
-      });
-
+      setAnimTime((prev) => Math.min(prev + dt * 1.2, stats.totalTime));
       animFrameRef.current = requestAnimationFrame(loop);
     };
 
@@ -72,6 +64,10 @@ export const BallisticsLab: React.FC<BallisticsLabProps> = ({ onAskAI }) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, [isPlaying, stats.totalTime]);
+
+  useEffect(() => {
+    if (isPlaying && animTime >= stats.totalTime) setIsPlaying(false);
+  }, [isPlaying, animTime, stats.totalTime]);
 
   const handleReset = () => {
     setIsPlaying(false);
@@ -330,7 +326,10 @@ export const BallisticsLab: React.FC<BallisticsLabProps> = ({ onAskAI }) => {
               {CELESTIAL_BODIES.map((planet, idx) => (
                 <button
                   key={planet.name}
-                  onClick={() => setPlanetIdx(idx)}
+                  onClick={() => {
+                    setPlanetIdx(idx);
+                    setAnimTime(0);
+                  }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs text-left transition-all border ${
                     planetIdx === idx
                       ? 'bg-orange-500/20 border-orange-500 text-orange-200 font-semibold'

@@ -73,7 +73,7 @@ export default function AccountProfile({ openProgram }: { openProgram: () => voi
       <CircleUserRound className="size-5" aria-hidden="true" />
     </button>
     {open && <section id="phyzix-profile" aria-labelledby="phyzix-profile-title"
-      className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-xl">
+      className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-80 max-w-[calc(100vw-2rem)] space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-xl">
       <div>
         <h2 id="phyzix-profile-title" className="text-lg font-bold text-white">Профиль</h2>
         {identity && <p className="mt-1 break-all text-sm text-slate-300">{identity.account ?? 'Гость'}</p>}
@@ -103,4 +103,3 @@ export default function AccountProfile({ openProgram }: { openProgram: () => voi
     </section>}
   </div>;
 }
-

@@ -1,5 +1,5 @@
 import { useScrollReveal } from './hooks/useScrollReveal';
-import { pageAddress, pageChanged, readPageAddress, studyAddress, writePageAddress } from './utils/pageAddress';
+import { pageAddress, readPageAddress, studyAddress, writePageAddress } from './utils/pageAddress';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -10,7 +10,7 @@ import {
   Route,
   ChevronRight,
 } from 'lucide-react';
-const EngineeringCatalog = React.lazy(() => import('./components/EngineeringCatalog').then(module => ({default: module.EngineeringCatalog}))); 
+const EngineeringCatalog = React.lazy(() => import('./components/EngineeringCatalog').then(module => ({default: module.EngineeringCatalog})));
 const ContestSection = React.lazy(() => import('./components/ContestSection'));
 const LearningSection = React.lazy(() => import('./components/LearningSection'));
 const LessonPracticePage = React.lazy(() => import('./components/LessonPracticePage'));
@@ -53,29 +53,6 @@ function AddressAwareApp({ installation }: InstallationProps) {
 
 function MainApp({ installation }: InstallationProps) {
   const reveal = useScrollReveal();
-  const mainContent = useRef<HTMLElement>(null);
-  useEffect(() => {
-    let frame = 0;
-    let animation: Animation | undefined;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const animatePage = () => {
-      cancelAnimationFrame(frame);
-      animation?.cancel();
-      if (reducedMotion.matches) return;
-      frame = requestAnimationFrame(() => {
-        animation = mainContent.current?.animate([
-          { opacity: 0.45, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 240, easing: 'cubic-bezier(.2, .75, .3, 1)' });
-      });
-    };
-    window.addEventListener(pageChanged, animatePage);
-    return () => {
-      window.removeEventListener(pageChanged, animatePage);
-      cancelAnimationFrame(frame);
-      animation?.cancel();
-    };
-  }, []);
   const [address] = useState(readPageAddress);
   const openingSection: MainSection = mainSections.find(section => section.id === address.section)?.id ?? 'home';
   const [catalogId,setCatalogId]=useState<string|null>(openingSection === 'catalog' ? address.topic ?? null : null);
@@ -194,7 +171,7 @@ function MainApp({ installation }: InstallationProps) {
       </header>
 
       {/* Main Container */}
-      <main ref={mainContent} className={appFrame + ' phyzix-panel-enter flex-1 space-y-6 py-6'}>
+      <main className={appFrame + ' flex-1 space-y-6 py-6'}>
         {mainSection === 'home' && <section className="mx-auto max-w-2xl space-y-5 lg:max-w-none" aria-labelledby="main-menu-title">
           <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">Главное меню</h1>
           <nav aria-label="Основные разделы" className="grid gap-2 lg:grid-cols-2">

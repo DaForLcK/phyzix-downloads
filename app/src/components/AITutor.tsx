@@ -1,5 +1,6 @@
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { restoreTutorHistory, saveTutorHistory, tutorMessageContent, type TutorMessage } from '../utils/tutorHistory';
+import { copyText } from '../utils/clipboard';
 import { readChatStream } from '../utils/chatStream';
 import { findPracticeTask, literaturePracticeTasks, loadPracticeTask } from '../data/practiceSelections';
 import { practiceTheoryLink, recommendPracticeTask, type PracticeTutorHint } from '../utils/practiceTutor';
@@ -114,7 +115,11 @@ export const AITutor: React.FC<AITutorProps> = ({
     }
   }, [initialPrompt]);
 
-  useEffect(() => () => { window.speechSynthesis?.cancel(); }, []);
+  const copyTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+  }, []);
 
   // Text to Speech
   const toggleSpeech = (id: string, text: string) => {
@@ -259,10 +264,15 @@ export const AITutor: React.FC<AITutorProps> = ({
     }
   };
 
-  const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
+  const copyToClipboard = async (text: string, id: string) => {
+    const ok = await copyText(text);
+    if (!ok) return;
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => {
+      setCopiedId(null);
+      copyTimer.current = null;
+    }, 2000);
   };
 
   const handleClearHistory = () => {
@@ -293,37 +303,35 @@ export const AITutor: React.FC<AITutorProps> = ({
       lifehackContent = match[1].trim();
     }
 
+    const formatInline = (value: string) => value.split(/(\*\*[^*]+\*\*)/g).map((part, pIdx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        const inner = part.slice(2, -2);
+        // If it looks like a formula or key law, style it prominently
+        const isFormulaLike = /(=|·|\+|√|\/|\^|Δ|ρ|λ|ν|π|Ω|Ом|Вт|Дж|Па|Н)/.test(inner);
+        if (isFormulaLike) {
+          return (
+            <strong
+              key={pIdx}
+              className="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-mono font-bold"
+            >
+              {inner}
+            </strong>
+          );
+        }
+        return (
+          <strong key={pIdx} className="font-bold text-white">
+            {inner}
+          </strong>
+        );
+      }
+      return part;
+    });
+
     const formatParagraph = (p: string, idx: number) => {
       if (!p.trim()) return null;
-
-      // Replace bold formula patterns like **F = m · a** with badge style
-      const parts = p.split(/(\*\*[^*]+\*\*)/g);
-
       return (
         <p key={idx} className="mb-2.5 last:mb-0 leading-relaxed text-slate-200">
-          {parts.map((part, pIdx) => {
-            if (part.startsWith('**') && part.endsWith('**')) {
-              const inner = part.slice(2, -2);
-              // If it looks like a formula or key law, style it prominently
-              const isFormulaLike = /(=|·|\+|√|\/|\^|Δ|ρ|λ|ν|π|Ω|Ом|Вт|Дж|Па|Н)/.test(inner);
-              if (isFormulaLike) {
-                return (
-                  <strong
-                    key={pIdx}
-                    className="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200 font-mono font-bold"
-                  >
-                    {inner}
-                  </strong>
-                );
-              }
-              return (
-                <strong key={pIdx} className="font-bold text-white">
-                  {inner}
-                </strong>
-              );
-            }
-            return part;
-          })}
+          {formatInline(p)}
         </p>
       );
     };
@@ -355,7 +363,7 @@ export const AITutor: React.FC<AITutorProps> = ({
               </button>
             </div>
             <p className="text-xs leading-relaxed text-amber-100/90 font-medium">
-              {lifehackContent}
+              {formatInline(lifehackContent)}
             </p>
           </div>
         )}

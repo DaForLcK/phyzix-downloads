@@ -7,7 +7,7 @@ export const contestTypes = ['all', 'qualitative', 'quantitative'] as const;
 export const contestLevels = ['all', 'easy', 'medium', 'hard'] as const;
 export const contestTimeControls = [5, 10, 20, 30] as const;
 export const defaultContestMinutes = contestTimeControls[0];
-export const noTimedContestTasks = 'Нет задач для этого времени и выбранных настроек. Увеличь время или измени сложность либо тип задач.';
+export const noTimedContestTasks = 'Нет задач для выбранных настроек. Измени класс, тип или сложность.';
 type ContestMinutes = typeof contestTimeControls[number];
 
 export type ContestSettings = {
@@ -65,32 +65,27 @@ export function estimatedContestSeconds(task: PracticeTask) {
     + (extendedWork ? 60 : 0));
 }
 
-export function contestTasks(bank: PracticeTask[], settings: ContestSettings): PracticeTask[] {
-  const budget = settings.minutes * 60;
-  const maxTaskSeconds = Math.min(budget / 2, 720);
-  const byCondition = new Map<string, { task: PracticeTask; seconds: number }>();
-  for (const task of bank) {
-    if (task.grade !== settings.grade || (settings.type !== 'all' && settings.type !== task.type) ||
-        (settings.level !== 'all' && settings.level !== literatureLevel(task.difficulty)) || !isGradableLiteratureTask(task)) continue;
-    const seconds = estimatedContestSeconds(task);
-    if (seconds > maxTaskSeconds) continue;
-    const condition = task.condition.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-    const existing = byCondition.get(condition);
-    if (!existing || seconds < existing.seconds) byCondition.set(condition, { task, seconds });
-  }
-  const pool = Array.from(byCondition.values());
-  const selected: PracticeTask[] = [];
+export function shuffleContestTasks(tasks: PracticeTask[]): PracticeTask[] {
+  const pool = [...tasks];
   const numbers = crypto.getRandomValues(new Uint32Array(pool.length));
-  let remaining = budget;
   for (let cursor = 0; cursor < pool.length; cursor++) {
     const next = cursor + Math.floor(numbers[cursor] / 0x100000000 * (pool.length - cursor));
     [pool[cursor], pool[next]] = [pool[next], pool[cursor]];
-    const { task, seconds } = pool[cursor];
-    if (seconds > remaining) continue;
-    selected.push(task);
-    remaining -= seconds;
   }
-  return selected;
+  return pool;
+}
+
+// Every matching task goes into the round: the timer is the only limit, not a
+// preselected task count or an estimate of how long each task takes.
+export function contestTasks(bank: PracticeTask[], settings: ContestSettings): PracticeTask[] {
+  const byCondition = new Map<string, PracticeTask>();
+  for (const task of bank) {
+    if (task.grade !== settings.grade || (settings.type !== 'all' && settings.type !== task.type) ||
+        (settings.level !== 'all' && settings.level !== literatureLevel(task.difficulty)) || !isGradableLiteratureTask(task)) continue;
+    const condition = task.condition.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    if (!byCondition.has(condition)) byCondition.set(condition, task);
+  }
+  return shuffleContestTasks(Array.from(byCondition.values()));
 }
 
 export function checkContestAnswer(task: PracticeTask, answers: string[]): boolean {

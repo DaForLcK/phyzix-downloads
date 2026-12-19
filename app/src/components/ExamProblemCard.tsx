@@ -1,5 +1,6 @@
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import React, { useState } from 'react';
+import { copyText } from '../utils/clipboard';
+import React, { useEffect, useRef, useState } from 'react';
 import { ExamProblem } from '../data/examProblemsData';
 import { ExamDiagram } from './diagrams/ExamDiagram';
 import { FormulaBlock } from './FormulaBlock';
@@ -26,12 +27,24 @@ export const ExamProblemCard: React.FC<ExamProblemCardProps> = ({ problem, onAsk
   const [showFipiCriteria, setShowFipiCriteria] = useState<boolean>(false);
   const [part, setPart] = useState<'condition' | 'solution' | 'answer'>('condition');
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyFailed, setCopyFailed] = useState<boolean>(false);
+  const copyTimer = useRef<number | null>(null);
 
-  const handleCopySolution = () => {
+  useEffect(() => () => {
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+  }, []);
+
+  const handleCopySolution = async () => {
     const textToCopy = `[Авторская задача · подготовка к ${problem.examType}]\n${problem.title}\n\nУСЛОВИЕ:\n${problem.condition}\n\nОТВЕТ: ${problem.answer}`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const ok = await copyText(textToCopy);
+    setCopied(ok);
+    setCopyFailed(!ok);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => {
+      setCopied(false);
+      setCopyFailed(false);
+      copyTimer.current = null;
+    }, 2000);
   };
 
   return (
@@ -68,6 +81,11 @@ export const ExamProblemCard: React.FC<ExamProblemCardProps> = ({ problem, onAsk
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="text-emerald-400 text-xs">Скопировано</span>
+              </>
+            ) : copyFailed ? (
+              <>
+                <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
+                <span className="text-rose-400 text-xs">Не удалось скопировать</span>
               </>
             ) : (
               <>
