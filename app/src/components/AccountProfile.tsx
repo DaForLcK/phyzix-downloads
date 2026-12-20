@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { CircleUserRound, GraduationCap } from 'lucide-react';
+import { CircleUserRound } from 'lucide-react';
 import AndroidUpdateButton from './AndroidUpdateButton';
 import { useAccount } from './AccountContext';
 const LearningAccount = lazy(() => import('./LearningAccount'));
 
-export default function AccountProfile({ openProgram }: { openProgram: () => void }) {
+export default function AccountProfile() {
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const { identity, loaded, error, online, open, setOpen, reload } = useAccount();
@@ -61,10 +61,6 @@ export default function AccountProfile({ openProgram }: { openProgram: () => voi
           </Suspense>
         : <p role="status" className="text-sm text-slate-400">Загружаем профиль…</p>}
       <AndroidUpdateButton />
-      <button type="button" className="flex w-full items-center gap-2 border-t border-slate-800 pt-3 text-left font-semibold text-sky-300 hover:underline"
-        onClick={() => { setOpen(false); openProgram(); }}>
-        <GraduationCap className="size-5" aria-hidden="true" />Моя учебная программа
-      </button>
     </section>}
   </div>;
 }

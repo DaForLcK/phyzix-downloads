@@ -169,7 +169,7 @@ function MainApp({ installation }: InstallationProps) {
           <div className="flex flex-wrap items-center justify-end gap-2">
             {mainSection === 'home' && <PWAInstallButton installation={installation} />}
             <ThemeSelector />
-            <AccountProfile openProgram={() => navigate('learning')} />
+            <AccountProfile />
           </div>
         </div>
       </header>
