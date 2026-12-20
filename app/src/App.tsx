@@ -20,6 +20,8 @@ import { FavoritesSection } from './components/FavoritesSection';
 import { ThemeProvider } from './context/ThemeContext';
 import { ThemeSelector } from './components/ThemeSelector';
 import AccountProfile from './components/AccountProfile';
+import HomeAccountCard from './components/HomeAccountCard';
+import { AccountProvider } from './components/AccountContext';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { PWAUpdateNotice } from './components/PWAUpdateNotice';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -174,6 +176,7 @@ function MainApp({ installation }: InstallationProps) {
       <main className={appFrame + ' flex-1 space-y-6 py-6'}>
         {mainSection === 'home' && <section className="mx-auto max-w-2xl space-y-5 lg:max-w-none" aria-labelledby="main-menu-title">
           <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">Главное меню</h1>
+          <HomeAccountCard />
           <nav aria-label="Основные разделы" className="grid gap-2 lg:grid-cols-2">
             {mainSections.map(({ id, title, icon: Icon }) => <a key={id} ref={reveal} href={studyAddress(id)}
               onClick={event => {
@@ -278,7 +281,9 @@ export default function App() {
           </div>
           <span className="phyzix-intro-name">PHYZI<span>X</span></span>
         </div>
-        <AddressAwareApp installation={installation} />
+        <AccountProvider>
+          <AddressAwareApp installation={installation} />
+        </AccountProvider>
         <PWAUpdateNotice />
       </FavoritesProvider>
     </ThemeProvider>
