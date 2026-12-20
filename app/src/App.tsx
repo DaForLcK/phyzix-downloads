@@ -21,6 +21,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ThemeSelector } from './components/ThemeSelector';
 import AccountProfile from './components/AccountProfile';
 import HomeAccountCard from './components/HomeAccountCard';
+import HomeLearningCard from './components/HomeLearningCard';
+import HomeRatingCard from './components/HomeRatingCard';
 import { AccountProvider } from './components/AccountContext';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { PWAUpdateNotice } from './components/PWAUpdateNotice';
@@ -72,17 +74,17 @@ function MainApp({ installation }: InstallationProps) {
   const [initialTheoryLab, setInitialTheoryLab] = useState(openingSection === 'theory' && address.lab);
   const originAddress = useRef('');
   const tutorFromOtherSection = useRef(false);
-  const navigate = (section: MainSection) => {
+  const navigate = (section: MainSection, tab?: string) => {
     const current = readPageAddress();
     if (section === 'learning' && current.section === 'learning' && current.topic) {
-      window.location.assign(studyAddress('learning'));
+      window.location.assign(studyAddress('learning', tab ? { tab } : {}));
       return;
     }
     setSavedTask(undefined);
     tutorFromOtherSection.current = false;
     setTutorInitial(undefined);
     setOpenedFromTheory(false);
-    pageAddress(section);
+    pageAddress(section, undefined, undefined, false, section === 'learning' ? tab : undefined);
     if (section !== 'catalog') setCatalogId(null);
     if (section === 'theory') {
       setSelectedTopicIdForTheory(undefined);
@@ -175,9 +177,16 @@ function MainApp({ installation }: InstallationProps) {
       {/* Main Container */}
       <main className={appFrame + ' flex-1 space-y-6 py-6'}>
         {mainSection === 'home' && <section className="mx-auto max-w-2xl space-y-5 lg:max-w-none" aria-labelledby="main-menu-title">
-          <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">Главное меню</h1>
+          <div>
+            <p className="text-sm font-semibold text-sky-300">Главное меню</p>
+            <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">С возвращением!</h1>
+          </div>
           <HomeAccountCard />
-          <nav aria-label="Основные разделы" className="grid gap-2 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <HomeLearningCard onOpenLearning={openLesson => navigate('learning', openLesson ? 'lesson' : undefined)} />
+            <HomeRatingCard onOpenContest={() => navigate('contest')} />
+          </div>
+          <nav aria-label="Основные разделы" className="grid gap-2 pt-1 lg:grid-cols-2">
             {mainSections.map(({ id, title, icon: Icon }) => <a key={id} ref={reveal} href={studyAddress(id)}
               onClick={event => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
