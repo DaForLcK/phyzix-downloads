@@ -450,6 +450,17 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
     };
   }, [room?.code, room?.status]);
 
+  function recordSoloRound(round: Solo) {
+    if (round.recorded || round.history.length === 0) return;
+    const controlKey = contestControlKey(round.settings);
+    const record: RoundRecord = { at: Date.now(), points: round.sessionPoints, score: round.score, completed: round.completed, bestStreak: round.bestStreak };
+    setSoloRatings(previous => {
+      const before = previous[controlKey] ?? emptySoloRating();
+      return { ...previous, [controlKey]: { ...before, rounds: before.rounds + 1, history: [...before.history, record].slice(-20) } };
+    });
+    setSolo(previous => previous && !previous.recorded ? { ...previous, recorded: true } : previous);
+  }
+
   function leave() {
     requestOrder.current++;
     setSolo(undefined);
@@ -460,6 +471,15 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
     setCopied(false);
     soloLock.current = false;
     if (invitedRoom()) history.replaceState(null, '', contestUrl);
+  }
+
+  function leaveSolo() {
+    if (!solo) { leave(); return; }
+    const hasAnswers = solo.history.length > 0 && !solo.recorded;
+    if (!soloFinished && hasAnswers
+      && !window.confirm('Выйти из раунда? Ответы уже даны — попытка будет засчитана.')) return;
+    recordSoloRound(solo);
+    leave();
   }
 
   async function duel(body: Record<string, unknown>) {
@@ -525,14 +545,8 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     if (!solo || !soloFinished || solo.recorded) return;
-    setSolo(previous => previous && !previous.recorded ? { ...previous, recorded: true } : previous);
-    const controlKey = contestControlKey(solo.settings);
-    const record: RoundRecord = { at: Date.now(), points: solo.sessionPoints, score: solo.score, completed: solo.completed, bestStreak: solo.bestStreak };
-    setSoloRatings(previous => {
-      const before = previous[controlKey] ?? emptySoloRating();
-      return { ...previous, [controlKey]: { ...before, rounds: before.rounds + 1, history: [...before.history, record].slice(-20) } };
-    });
-  }, [soloFinished, solo?.recorded]);
+    recordSoloRound(solo);
+  }, [soloFinished, solo?.recorded, solo?.history.length]);
 
   function answerSolo(answers: string[]) {
     if (!solo || !soloTask || soloLock.current) return;
@@ -575,7 +589,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
 
   return <section className={(solo || room ? 'mx-auto max-w-3xl' : 'mx-auto max-w-5xl lg:max-w-none') + ' space-y-4'} aria-labelledby="contest-title">
     {solo || room ? <div className="flex flex-wrap items-center gap-3">
-      <button className={secondary + ' inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm'} type="button" disabled={busy} onClick={leave}>
+      <button className={secondary + ' inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm'} type="button" disabled={busy} onClick={() => { if (solo) leaveSolo(); else leave(); }}>
         <ArrowLeft className="size-4" aria-hidden="true" />К режимам
       </button>
       <h1 id="contest-title" className="text-2xl font-bold text-white">Соревнования</h1>
