@@ -8,6 +8,7 @@ import { AccountRequestError, isPublicProfile, readAccountJson } from '../utils/
 import LearningAccount from './LearningAccount';
 import UsernameForm from './UsernameForm';
 import { inputStyle, primary, secondary } from './LearningActivities';
+import ConfirmDialog from './ConfirmDialog';
 
 type RoomStatus = 'waiting' | 'countdown' | 'active' | 'finished' | 'expired';
 type Standing = { name: string; score: number; played: number };
@@ -349,6 +350,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
   const [room, setRoom] = useState<Room>();
   const [code, setCode] = useState(invitedRoom);
   const [copied, setCopied] = useState(false);
+  const [leaveConfirm, setLeaveConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pollError, setPollError] = useState('');
@@ -469,6 +471,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
     setError('');
     setPollError('');
     setCopied(false);
+    setLeaveConfirm(false);
     soloLock.current = false;
     if (invitedRoom()) history.replaceState(null, '', contestUrl);
   }
@@ -476,9 +479,14 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
   function leaveSolo() {
     if (!solo) { leave(); return; }
     const hasAnswers = solo.history.length > 0 && !solo.recorded;
-    if (!soloFinished && hasAnswers
-      && !window.confirm('Выйти из раунда? Ответы уже даны — попытка будет засчитана.')) return;
+    if (!soloFinished && hasAnswers) { setLeaveConfirm(true); return; }
     recordSoloRound(solo);
+    leave();
+  }
+
+  function confirmLeaveSolo() {
+    setLeaveConfirm(false);
+    if (solo) recordSoloRound(solo);
     leave();
   }
 
@@ -733,5 +741,8 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
         </div>
       </>}
     </div>}
+    <ConfirmDialog open={leaveConfirm} title="Выйти из раунда?"
+      message="Ответы уже даны — попытка будет засчитана." confirmLabel="Выйти" cancelLabel="Остаться"
+      onConfirm={confirmLeaveSolo} onCancel={() => setLeaveConfirm(false)} />
   </section>;
 }

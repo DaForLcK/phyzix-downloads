@@ -23,6 +23,7 @@ import {
   Home,
 } from 'lucide-react';
 import { PRESET_PROMPTS } from '../data/curriculumData';
+import ConfirmDialog from './ConfirmDialog';
 
 export interface ChatMessage extends TutorMessage {
   image?: {
@@ -72,6 +73,7 @@ export const AITutor: React.FC<AITutorProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [clearConfirm, setClearConfirm] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>('gemini-3.8-flash');
 
   // Check server AI status (live Gemini key vs offline demo)
@@ -276,16 +278,19 @@ export const AITutor: React.FC<AITutorProps> = ({
   };
 
   const handleClearHistory = () => {
-    if (window.confirm('Очистить историю диалога с помощником?')) {
-      setMessages([
-        {
-          id: 'welcome-reset',
-          role: 'model',
-          content: 'Диалог очищен.',
-          timestamp: new Date(),
-        },
-      ]);
-    }
+    setClearConfirm(true);
+  };
+
+  const confirmClearHistory = () => {
+    setClearConfirm(false);
+    setMessages([
+      {
+        id: 'welcome-reset',
+        role: 'model',
+        content: 'Диалог очищен.',
+        timestamp: new Date(),
+      },
+    ]);
   };
 
   // Render markdown with special styling for formulas and lifehacks
@@ -613,6 +618,10 @@ export const AITutor: React.FC<AITutorProps> = ({
         ))}
         </div>
       </details>
+
+      <ConfirmDialog open={clearConfirm} title="Очистить историю диалога?"
+        message="Все сообщения помощника на этом устройстве будут удалены." confirmLabel="Очистить" cancelLabel="Отмена"
+        onConfirm={confirmClearHistory} onCancel={() => setClearConfirm(false)} />
 
     </div>
   );
