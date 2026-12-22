@@ -52,15 +52,10 @@ jobs:
             flags: --linux AppImage --x64
             artifact: PHYZIX-Linux-x64
             output: app/native/releases/*.AppImage
-          - name: macOS Apple Silicon
-            os: macos-15
-            flags: --mac dmg --arm64
-            artifact: PHYZIX-macOS-arm64
-            output: app/native/releases/*.dmg
-          - name: macOS Intel
+          - name: macOS
             os: macos-15-intel
-            flags: --mac dmg --x64
-            artifact: PHYZIX-macOS-x64
+            flags: --mac dmg --x64 --arm64
+            artifact: PHYZIX-macOS
             output: app/native/releases/*.dmg
     steps:
       - uses: actions/checkout@v6
