@@ -1,0 +1,116 @@
+name: PHYZIX native release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phyzix-native-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check release version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: version
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./native/desktop/package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match native/desktop/package.json version $pkg" >&2
+            exit 1
+          fi
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+  desktop:
+    name: ${{ matrix.name }}
+    needs: check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            flags: --win nsis --x64
+            artifact: PHYZIX-Windows-x64
+            output: |
+              native/releases/*.exe
+              native/releases/*.exe.blockmap
+              native/releases/latest.yml
+          - name: Linux x64
+            os: ubuntu-24.04
+            flags: --linux AppImage --x64
+            artifact: PHYZIX-Linux-x64
+            output: native/releases/*.AppImage
+          - name: macOS Apple Silicon
+            os: macos-15
+            flags: --mac dmg --arm64
+            artifact: PHYZIX-macOS-arm64
+            output: native/releases/*.dmg
+          - name: macOS Intel
+            os: macos-15-intel
+            flags: --mac dmg --x64
+            artifact: PHYZIX-macOS-x64
+            output: native/releases/*.dmg
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vite build --mode native --outDir native/desktop/web --emptyOutDir
+      - run: pnpm install --frozen-lockfile
+        working-directory: native/desktop
+      - run: pnpm exec electron-builder ${{ matrix.flags }} --publish never
+        working-directory: native/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify Windows update metadata
+        if: matrix.artifact == 'PHYZIX-Windows-x64'
+        shell: pwsh
+        run: |
+          if (!(Test-Path -LiteralPath 'native/releases/latest.yml' -PathType Leaf)) {
+            throw 'Windows update metadata is missing'
+          }
+          if (!(Get-ChildItem 'native/releases' -Filter '*.exe.blockmap')) {
+            throw 'Windows installer block map is missing'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: [check, desktop]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Upload release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "PHYZIX $VERSION" --generate-notes
+          fi
+          find artifacts -type f -print0 | xargs -0 gh release upload "$TAG" --clobber

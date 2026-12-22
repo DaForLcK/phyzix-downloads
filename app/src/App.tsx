@@ -24,9 +24,8 @@ import HomeAccountCard from './components/HomeAccountCard';
 import HomeLearningCard from './components/HomeLearningCard';
 import HomeRatingCard from './components/HomeRatingCard';
 import { AccountProvider } from './components/AccountContext';
-import { PWAInstallButton } from './components/PWAInstallButton';
+import { DownloadAppButton } from './components/DownloadAppButton';
 import { PWAUpdateNotice } from './components/PWAUpdateNotice';
-import { usePWAInstall } from './hooks/usePWAInstall';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { linkedLesson } from './data/studyLinks';
 import { LessonReturnLink } from './components/StudyConnections';
@@ -43,19 +42,17 @@ const mainSections = [
 type MainSection = 'home' | (typeof mainSections)[number]['id'];
 const appFrame = 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:max-w-none lg:px-[clamp(2rem,4vw,5rem)]';
 
-type InstallationProps = { installation: ReturnType<typeof usePWAInstall> };
-
-function AddressAwareApp({ installation }: InstallationProps) {
+function AddressAwareApp() {
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     const restore = () => setRevision(value => value + 1);
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
-  return <MainApp key={revision} installation={installation} />;
+  return <MainApp key={revision} />;
 }
 
-function MainApp({ installation }: InstallationProps) {
+function MainApp() {
   const reveal = useScrollReveal();
   const [address] = useState(readPageAddress);
   const openingSection: MainSection = mainSections.find(section => section.id === address.section)?.id ?? 'home';
@@ -167,7 +164,7 @@ function MainApp({ installation }: InstallationProps) {
             </span>}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {mainSection === 'home' && <PWAInstallButton installation={installation} />}
+            {mainSection === 'home' && <DownloadAppButton />}
             <ThemeSelector />
             <AccountProfile />
           </div>
@@ -279,7 +276,6 @@ function MainApp({ installation }: InstallationProps) {
 }
 
 export default function App() {
-  const installation = usePWAInstall();
   return (
     <ThemeProvider>
       <FavoritesProvider>
@@ -291,7 +287,7 @@ export default function App() {
           <span className="phyzix-intro-name">PHYZI<span>X</span></span>
         </div>
         <AccountProvider>
-          <AddressAwareApp installation={installation} />
+          <AddressAwareApp />
         </AccountProvider>
         <PWAUpdateNotice />
       </FavoritesProvider>

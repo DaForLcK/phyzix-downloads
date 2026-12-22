@@ -3,8 +3,8 @@ const { readFile } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
 const { createUpdateAction } = require('./update.cjs');
 
-const site = new URL('https://phyzix-workshop.glacialeagle2.chatgpt.site');
-const downloads = 'https://daforlck.github.io/phyzix-downloads/';
+const site = new URL('https://phyzix.tail67d4c3.ts.net');
+const downloads = 'https://phyzix.tail67d4c3.ts.net/';
 const webDirectory = resolve(__dirname, 'web');
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
