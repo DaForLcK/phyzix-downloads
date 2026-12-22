@@ -45,20 +45,31 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (registering && !readUsername(username)) {
-      setError('Выбери другое имя и проверь допустимые символы.');
-      return;
-    }
-    if (registering && (!validAccountPassword(password) || password !== confirmation)) {
-      setError(password !== confirmation ? 'Пароли не совпадают.' : 'Пароль должен содержать минимум 10 символов и помещаться в 72 байта.');
-      return;
-    }
+    setError('');
     if (!destination) {
-      await sendCode(email.trim());
+      const address = email.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+        setError('Введи корректный адрес электронной почты.');
+        return;
+      }
+      await sendCode(address);
+      return;
+    }
+    if (registering) {
+      if (!readUsername(username)) {
+        setError('Выбери другое имя и проверь допустимые символы.');
+        return;
+      }
+      if (!passwordSaved && (!validAccountPassword(password) || password !== confirmation)) {
+        setError(password !== confirmation ? 'Пароли не совпадают.' : 'Пароль должен содержать минимум 10 символов и помещаться в 72 байта.');
+        return;
+      }
+    }
+    if (!pendingToken && !/^\d{6,10}$/.test(code)) {
+      setError('Введи код из письма — только цифры.');
       return;
     }
     setBusy(true);
-    setError('');
     try {
       const confirmed = pendingToken ?? await verifyAccountCode(config, { email: destination }, code, 'email');
       setPendingToken(confirmed);
@@ -77,13 +88,8 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
     } finally { setBusy(false); }
   }
 
-  return <form onSubmit={submit} className="w-full space-y-3 rounded-xl border border-slate-700 bg-slate-950 p-4 sm:max-w-sm">
+  return <form noValidate onSubmit={submit} className="w-full space-y-3 rounded-xl border border-slate-700 bg-slate-950 p-4 sm:max-w-sm">
     <h2 className="font-bold text-white">{registering ? 'Регистрация' : 'Вход по почте'}</h2>
-    {registering && <UsernameInput value={username} onChange={setUsername} />}
-    {registering && !destination && <NewPasswordFields value={password} confirmation={confirmation}
-      onChange={setPassword} onConfirm={setConfirmation} />}
-    {registering && !!pendingToken && !passwordSaved && <NewPasswordFields value={password} confirmation={confirmation}
-      onChange={setPassword} onConfirm={setConfirmation} />}
     {!destination ? <label className="block space-y-2"><span className="block font-semibold text-slate-200">Электронная почта</span>
       <input type="email" autoComplete="email" maxLength={254} required className={inputStyle}
         value={email} onChange={event => setEmail(event.target.value)} />
@@ -94,6 +100,9 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
           className={inputStyle} value={code} required maxLength={10} readOnly={!!pendingToken}
           onChange={event => setCode(event.target.value.replace(/\D/g, ''))} />
       </label>
+      {registering && <UsernameInput value={username} onChange={setUsername} />}
+      {registering && !passwordSaved && <NewPasswordFields value={password} confirmation={confirmation}
+        onChange={setPassword} onConfirm={setConfirmation} />}
     </>}
     {error && <p role="alert" className="text-sm text-slate-200">{error}</p>}
     <div className="flex flex-wrap gap-2">
