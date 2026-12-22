@@ -1,5 +1,13 @@
 export const platformAuthNavigation = /^\/(?:signin-with-chatgpt|signout-with-chatgpt|callback)(?:\/|\?|$)/;
 
+const configuredBase = import.meta.env?.BASE_URL || '/';
+export const appBase = configuredBase.endsWith('/') ? configuredBase : configuredBase + '/';
+
+export function withAppBase(href: string) {
+  if (appBase === '/' || href.startsWith(appBase)) return href;
+  return appBase.slice(0, -1) + href;
+}
+
 export function writePageAddress(href: string, replace = false) {
   if (location.pathname + location.search + location.hash === href) return;
   if (replace) history.replaceState(null, '', href);
@@ -8,7 +16,7 @@ export function writePageAddress(href: string, replace = false) {
 
 type StudyAddress = { grade?: number; topic?: string; lab?: boolean; tab?: string; fromLesson?: string; lessonPractice?: string; level?: string; task?: string };
 export function studyAddress(section: string, { grade, topic, lab, tab, fromLesson, lessonPractice, level, task }: StudyAddress = {}) {
-  if (section === 'home') return '/';
+  if (section === 'home') return appBase;
   const query = new URLSearchParams();
   query.set('section', section);
   if (grade) query.set('grade', String(grade));
@@ -19,7 +27,7 @@ export function studyAddress(section: string, { grade, topic, lab, tab, fromLess
   if (lessonPractice) query.set('lessonPractice', lessonPractice);
   if (level) query.set('level', level);
   if (task) query.set('task', task);
-  return '/?' + query.toString();
+  return withAppBase('/?' + query.toString());
 }
 
 export function pageAddress(section: string, grade?: number, topic?: string, lab = false, tab?: string) {

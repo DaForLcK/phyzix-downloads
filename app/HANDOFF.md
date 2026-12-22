@@ -6,9 +6,9 @@
 
 **PHYZIX** — интерактивный практикум по физике для 7–11 классов: теория, формулы, словарь, задачи, тренировки, лаборатории, ИИ-помощник, учебная программа, соревнования и дуэли.
 
-Публичный сайт: **https://phyzix-workshop.glacialeagle2.chatgpt.site/**
+Страница загрузки и веб-версия: **https://phyzix.tail67d4c3.ts.net/** (приложение — **/app/**)
 
-Страница загрузки приложения: **https://daforlck.github.io/phyzix-downloads/**
+Зеркало страницы загрузки: **https://daforlck.github.io/phyzix-downloads/**
 
 Исходный код: **https://github.com/DaForLcK/phyzix-downloads** (приложение лежит в `app/`).
 

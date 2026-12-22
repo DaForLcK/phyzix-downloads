@@ -57,7 +57,7 @@ export default function AccountProfile() {
         <button type="button" className="mt-1 font-semibold text-sky-300 underline" onClick={reload}>Повторить</button>
       </div> : loaded && identity
         ? <Suspense fallback={<p role="status" className="text-sm text-slate-400">Загружаем действия…</p>}>
-            <LearningAccount account={identity.account} login={identity.login} returnTo={'/' + location.search} />
+            <LearningAccount account={identity.account} login={identity.login} returnTo={location.pathname + location.search} />
           </Suspense>
         : <p role="status" className="text-sm text-slate-400">Загружаем профиль…</p>}
       <AndroidUpdateButton />

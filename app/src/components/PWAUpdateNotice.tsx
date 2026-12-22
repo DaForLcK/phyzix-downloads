@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { appBase } from '../utils/pageAddress';
 
 const checkInterval = 30 * 60 * 1000;
 
@@ -34,7 +35,7 @@ export function PWAUpdateNotice() {
       }
     };
 
-    void workers.register('/sw.js', { updateViaCache: 'none' }).then(current => {
+    void workers.register(appBase + 'sw.js', { updateViaCache: 'none' }).then(current => {
       if (signal.aborted) return;
       registration.current = current;
 

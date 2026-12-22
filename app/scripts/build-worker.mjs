@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
@@ -14,6 +14,21 @@ function visit(dir) {
   }
 }
 visit(root);
+const repoRoot = resolve('..');
+for (const name of ['index.html', 'style.css', 'logo.png']) {
+  const path = resolve(repoRoot, name);
+  if (!existsSync(path)) {
+    console.warn(`Landing file not found: ${path}`);
+    continue;
+  }
+  const bytes = readFileSync(path);
+  assets['/landing/' + name] = { body: bytes.toString('base64'), type: types[extname(path)] || 'application/octet-stream', etag: '"' + createHash('sha256').update(bytes).digest('hex').slice(0,20) + '"' };
+}
+const legacySwPath = resolve('scripts/legacy-root-sw.js');
+if (existsSync(legacySwPath)) {
+  const bytes = readFileSync(legacySwPath);
+  assets['/legacy/sw.js'] = { body: bytes.toString('base64'), type: 'application/javascript; charset=utf-8', etag: '"' + createHash('sha256').update(bytes).digest('hex').slice(0,20) + '"' };
+}
 mkdirSync('dist/server', { recursive: true });
 await build({ stdin: { contents: `import {createWorker} from './worker/index.ts'; export default createWorker(${JSON.stringify(assets)});`, resolveDir: process.cwd(), sourcefile: 'site-entry.ts' }, outfile: 'dist/server/index.js', bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true });
 mkdirSync('dist/.openai', { recursive: true });

@@ -9,6 +9,7 @@ import LearningAccount from './LearningAccount';
 import UsernameForm from './UsernameForm';
 import { inputStyle, primary, secondary } from './LearningActivities';
 import ConfirmDialog from './ConfirmDialog';
+import { studyAddress } from '../utils/pageAddress';
 
 type RoomStatus = 'waiting' | 'countdown' | 'active' | 'finished' | 'expired';
 type Standing = { name: string; score: number; played: number };
@@ -52,7 +53,7 @@ const difficulties: Difficulty[] = ['easy', 'medium', 'hard', 'olympiad'];
 const difficultyLabels: Record<Difficulty, string> = { easy: 'Лёгкие', medium: 'Средние', hard: 'Сложные', olympiad: 'Олимпиадные' };
 const difficultyTones: Record<Difficulty, string> = { easy: 'bg-emerald-400', medium: 'bg-sky-400', hard: 'bg-amber-400', olympiad: 'bg-fuchsia-400' };
 const baseSoloPoints: Record<Difficulty, number> = { easy: 5, medium: 10, hard: 20, olympiad: 30 };
-const contestUrl = '/?section=contest';
+const contestUrl = studyAddress('contest');
 const invitedRoom = () => new URLSearchParams(window.location.search).get('room')?.toUpperCase() ?? '';
 const FEEDBACK_MS = 1800;
 

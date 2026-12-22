@@ -1,5 +1,6 @@
 import { makePracticeReserve, redesignedTaskPrefix, TASKS_PER_TIER, TASKS_PER_SET } from './practiceReserve';
 import { PRACTICE_TOPICS, getTasksForTopic, type PracticeTask, type TaskDifficulty, type TaskType } from './practiceTaskBank';
+import { appBase } from '../utils/pageAddress';
 
 const storageKey = 'physics_practice_selections';
 const legacyKey = 'physics_practice_variants';
@@ -68,7 +69,7 @@ export function loadPracticeLiterature(topicId?: string): Promise<void> {
 
   async function load() {
     const data = typeof __PHYZIX_BANK_REVISION__ === 'string'
-      ? await fetch('/practice-bank/' + __PHYZIX_BANK_REVISION__ + '/' + topicId + '.json').then(async response => {
+      ? await fetch(appBase + 'practice-bank/' + __PHYZIX_BANK_REVISION__ + '/' + topicId + '.json').then(async response => {
         if (!response.ok) throw Error('Practice bank unavailable');
         return await response.json() as import('./practiceLiteratureSource').LiteratureTopic;
       })

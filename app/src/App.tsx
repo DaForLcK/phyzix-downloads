@@ -1,5 +1,5 @@
 import { useScrollReveal } from './hooks/useScrollReveal';
-import { pageAddress, readPageAddress, studyAddress, writePageAddress } from './utils/pageAddress';
+import { appBase, pageAddress, readPageAddress, studyAddress, withAppBase, writePageAddress } from './utils/pageAddress';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -136,7 +136,7 @@ function MainApp({ installation }: InstallationProps) {
   };
 
   const returnToTheory = () => {
-    if (originAddress.current) writePageAddress('/' + originAddress.current);
+    if (originAddress.current) writePageAddress(withAppBase('/' + originAddress.current));
     else pageAddress('theory');
     setMainSection('theory');
     setCatalogId(null);
@@ -152,13 +152,13 @@ function MainApp({ installation }: InstallationProps) {
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-[var(--bg-header)] backdrop-blur-md">
         <div className={appFrame + ' flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2'}>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <a href="/" aria-label="PHYZIX — главное меню" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg font-extrabold text-white focus-visible:outline-sky-400"
+            <a href={studyAddress('home')} aria-label="PHYZIX — главное меню" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg font-extrabold text-white focus-visible:outline-sky-400"
               onClick={event => {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 navigate('home');
               }}>
-              <img src="/phyzix-192.png" alt="" width={36} height={36} />
+              <img src={appBase + 'phyzix-192.png'} alt="" width={36} height={36} />
               <span>PHYZI<span className="text-sky-300">X</span></span>
               {sectionTitle && <span className="text-sm font-semibold text-sky-300">Меню</span>}
             </a>
@@ -286,7 +286,7 @@ export default function App() {
         <div className="phyzix-intro" aria-hidden="true">
           <div className="phyzix-intro-mark">
             <span className="phyzix-intro-orbit" />
-            <img src="/phyzix-192.png" alt="" width={96} height={96} />
+            <img src={appBase + 'phyzix-192.png'} alt="" width={96} height={96} />
           </div>
           <span className="phyzix-intro-name">PHYZI<span>X</span></span>
         </div>

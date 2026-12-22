@@ -316,9 +316,24 @@ app.use('/api', (_req: Request, res: Response) => {
 });
 
 async function startServer() {
+  const repoRoot = path.resolve('..');
+  const sendLandingFile = (name: string) => (_req: Request, res: Response) => {
+    res.sendFile(path.join(repoRoot, name));
+  };
+  app.get('/sw.js', (_req: Request, res: Response) => {
+    res.type('application/javascript').sendFile(path.resolve('scripts', 'legacy-root-sw.js'));
+  });
+  app.get('/', (req: Request, res: Response, next) => {
+    if (req.query.section) return res.redirect(308, '/app/' + req.url.slice(1));
+    next();
+  }, sendLandingFile('index.html'));
+  app.get('/index.html', sendLandingFile('index.html'));
+  app.get('/style.css', sendLandingFile('style.css'));
+  app.get('/logo.png', sendLandingFile('logo.png'));
   if (process.env.NODE_ENV === 'production' || process.argv.includes('--production')) {
-    app.use(express.static(path.resolve('dist/client')));
-    app.get('*', (_req: Request, res: Response) => {
+    app.use('/app', express.static(path.resolve('dist/client')));
+    app.get('/app', (_req: Request, res: Response) => { res.redirect(308, '/app/'); });
+    app.get('/app/*', (_req: Request, res: Response) => {
       res.sendFile(path.resolve('dist/client', 'index.html'));
     });
   } else {

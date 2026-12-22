@@ -32,6 +32,12 @@ async function answer(messages: Message[], grade: number, env: Env): Promise<str
 }
 export function createWorker(assets: Record<string, Asset>) {
   const pools = new Map<number, PracticeTask[]>();
+  function sendAsset(request: Request, asset: Asset | undefined, assetPath: string) {
+    if (!asset) return new Response('Not found', { status: 404 });
+    const headers = { 'Content-Type': asset.type, 'Cache-Control': assetPath.startsWith('/assets/') ? 'public,max-age=31536000,immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff', ETag: asset.etag };
+    if (request.headers.get('if-none-match') === asset.etag) return new Response(null, { status: 304, headers });
+    return new Response(request.method === 'HEAD' ? null : Uint8Array.from(atob(asset.body), c => c.charCodeAt(0)), { headers });
+  }
   const bankPaths = new Map(Object.keys(assets).filter(path => /^\/practice-bank\/[a-f0-9]{12}\//.test(path))
     .map(path => [path.split('/').at(-1)?.replace(/\.json$/, ''), path]));
   function tasksForGrade(grade: number) {
@@ -85,11 +91,21 @@ export function createWorker(assets: Record<string, Asset>) {
       return new Response(`data: ${JSON.stringify({ text })}\n\ndata: {"done":true}\n\n`, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }
     if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
-    const assetPath = path === '/' ? '/index.html' : path;
-    const asset = assets[assetPath] || (!path.split('/').at(-1)?.includes('.') ? assets['/index.html'] : null);
-    if (!asset) return new Response('Not found', { status: 404 });
-    const headers = { 'Content-Type': asset.type, 'Cache-Control': path.startsWith('/assets/') ? 'public,max-age=31536000,immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff', ETag: asset.etag };
-    if (request.headers.get('if-none-match') === asset.etag) return new Response(null, { status: 304, headers });
-    return new Response(request.method === 'HEAD' ? null : Uint8Array.from(atob(asset.body), c => c.charCodeAt(0)), { headers });
+    if (path === '/app') return new Response(null, { status: 308, headers: { Location: '/app/' + url.search } });
+    if (path === '/sw.js' && assets['/legacy/sw.js']) return sendAsset(request, assets['/legacy/sw.js'], '/legacy/sw.js');
+    if (path === '/' && url.searchParams.has('section')) return new Response(null, { status: 308, headers: { Location: '/app/' + url.search } });
+    if (path === '/' || path === '/index.html') {
+      const landing = assets['/landing/index.html'];
+      return landing ? sendAsset(request, landing, '/landing/index.html') : sendAsset(request, assets['/index.html'], '/index.html');
+    }
+    const landingFiles: Record<string, string> = { '/style.css': '/landing/style.css', '/logo.png': '/landing/logo.png' };
+    const landingPath = landingFiles[path];
+    if (landingPath && assets[landingPath]) return sendAsset(request, assets[landingPath], landingPath);
+    if (path.startsWith('/app/')) {
+      const appPath = path.slice('/app'.length);
+      const asset = assets[appPath] || (!appPath.split('/').at(-1)?.includes('.') ? assets['/index.html'] : null);
+      return sendAsset(request, asset, appPath);
+    }
+    return new Response('Not found', { status: 404 });
   } };
 }

@@ -23,12 +23,18 @@ after(() => server?.kill());
 const post = (route: string, body: unknown) => fetch(origin + route, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
-test('production serves the app, health status, and PWA manifest', async () => {
-  assert.equal((await fetch(origin)).status, 200);
-  assert.match(await (await fetch(origin)).text(), /<div id="root"><\/div>/);
-  assert.equal((await (await fetch(`${origin}/api/health`)).json()).status, 'ok');
+test('production serves the download page, the app at /app, health status and PWA manifest', async () => {
+  const landing = await fetch(origin);
+  assert.equal(landing.status, 200);
+  assert.match(await landing.text(), /Открыть веб-версию/);
+  const app = await fetch(`${origin}/app/`);
+  assert.equal(app.status, 200);
+  assert.match(await app.text(), /<div id="root"><\/div>/);
+  const health = await fetch(`${origin}/api/health`);
+  assert.equal(health.status, 200);
+  assert.equal((await health.json()).status, 'ok');
   assert.equal((await (await fetch(`${origin}/api/status`)).json()).isLiveAI, false);
-  assert.equal((await fetch(`${origin}/manifest.webmanifest`)).status, 200);
+  assert.equal((await fetch(`${origin}/app/manifest.webmanifest`)).status, 200);
   assert.equal((await fetch(`${origin}/api/missing`)).status, 404);
 });
 test('chat rejects invalid bodies without crashing', async () => {
