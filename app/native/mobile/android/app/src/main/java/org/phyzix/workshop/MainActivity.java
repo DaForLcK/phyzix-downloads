@@ -9,7 +9,7 @@ import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.CapConfig;
 
 public class MainActivity extends BridgeActivity {
-    private static final String SITE = "phyzix-workshop.glacialeagle2.chatgpt.site";
+    private static final String SITE = "phyzix.tail67d4c3.ts.net";
 
     @Override
     protected void load() {

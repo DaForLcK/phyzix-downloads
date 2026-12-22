@@ -1,0 +1,77 @@
+name: PHYZIX Android release
+
+on:
+  push:
+    tags: ['android-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phyzix-android-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build and publish Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+        working-directory: app
+      - run: pnpm exec vite build --mode native --outDir native/mobile/www --emptyOutDir
+        working-directory: app
+      - run: pnpm install --frozen-lockfile
+        working-directory: app/native/mobile
+      - run: pnpm exec cap sync android
+        working-directory: app/native/mobile
+      - name: Build and verify signed APK
+        working-directory: app/native/mobile/android
+        env:
+          PHYZIX_ANDROID_KEYSTORE_DATA: ${{ secrets.PHYZIX_ANDROID_KEYSTORE_DATA }}
+          PHYZIX_ANDROID_SIGNING_PASSWORD: ${{ secrets.PHYZIX_ANDROID_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$PHYZIX_ANDROID_KEYSTORE_DATA"
+          test -n "$PHYZIX_ANDROID_SIGNING_PASSWORD"
+          umask 077
+          export PHYZIX_ANDROID_KEYSTORE="$RUNNER_TEMP/phyzix-android.p12"
+          trap 'rm -f -- "$PHYZIX_ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$PHYZIX_ANDROID_KEYSTORE_DATA" | base64 --decode > "$PHYZIX_ANDROID_KEYSTORE"
+          unset PHYZIX_ANDROID_KEYSTORE_DATA
+          sh ./gradlew --no-daemon assembleRelease
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PHYZIX-Android-release
+          path: app/native/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - name: Publish Android release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#android-v}"
+          file="PHYZIX-${version}-android.apk"
+          cp app/native/mobile/android/app/build/outputs/apk/release/app-release.apk "$file"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "PHYZIX ${version} — Android" --generate-notes
+          fi
+          gh release upload "$TAG" "$file" --clobber
+          sha256sum "$file"
