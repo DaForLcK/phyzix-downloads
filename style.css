@@ -32,7 +32,8 @@ h1 { margin: 0; font-size: clamp(2.35rem, 7vw, 5rem); line-height: 1.02; letter-
 .secondary:hover { border-color: var(--accent); color: white; }
 .metadata, .grid p { color: var(--secondary); margin: .55rem 0 0; font-size: .94rem; }
 h2 { font-size: 1.35rem; margin: 0 0 1rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; list-style: none; padding: 0; margin: 0; }
+.platforms { scroll-margin-top: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .75rem; list-style: none; padding: 0; margin: 0; }
 .grid li { background: #101b2e; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; }
 h3 { margin: 0; font-size: 1.12rem; }
 .grid a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: .55rem; }
