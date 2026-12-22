@@ -180,7 +180,7 @@ for label, color in tags:
     width = 0.105 * len(label) + 0.42
     pill(slide, label, x, 5.05, width, color=color)
     x += width + 0.2
-text(slide, "phyzix-workshop.glacialeagle2.chatgpt.site", 0.6, 6.55, 6.8, 0.3, size=12, color=SKY, bold=True)
+text(slide, "phyzix.tail67d4c3.ts.net", 0.6, 6.55, 6.8, 0.3, size=12, color=SKY, bold=True)
 text(slide, "github.com/DaForLcK/phyzix-downloads", 0.6, 6.86, 6.8, 0.3, size=11, color=DIM)
 # right screenshot
 add_picture_border(slide, SHOTS / "home.png", 7.72, 1.15, 5.05, 3.15, crop_bottom=0.26)
@@ -504,7 +504,7 @@ text(slide, "Физика, которую можно потрогать", 0.6, 2
 text(slide, "Теория · лаборатории · 9 245 задач · личная программа · встроенный помощник · соревнования", 0.6, 3.05, 12.1, 0.45, size=17, color=SKY, bold=True)
 shape_rect(slide, 0.6, 4.0, 12.13, 0.012, fill=BORDER, line=None, rounded=False)
 links = [
-    ("Сайт проекта", "phyzix-workshop.glacialeagle2.chatgpt.site", SKY),
+    ("Сайт проекта", "phyzix.tail67d4c3.ts.net", SKY),
     ("Исходный код", "github.com/DaForLcK/phyzix-downloads", CYAN),
     ("Страница загрузки", "daforlck.github.io/phyzix-downloads", EMERALD),
 ]
