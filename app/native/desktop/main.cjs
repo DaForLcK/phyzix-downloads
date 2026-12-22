@@ -1,10 +1,39 @@
-const { app, BrowserWindow, Menu, dialog, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, session, shell, nativeTheme } = require('electron');
 const { readFile } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
 const { createUpdateAction } = require('./update.cjs');
 
 const site = new URL('https://phyzix.tail67d4c3.ts.net');
 const downloads = 'https://phyzix.tail67d4c3.ts.net/';
+const titleBarHeight = 36;
+const hasTitleBarOverlay = process.platform === 'win32';
+const titleBarCss = `
+  html { background: var(--bg-app, #0f172a); }
+  body { padding-top: ${titleBarHeight}px; box-sizing: border-box; }
+  body::before {
+    content: 'PHYZIX';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: ${titleBarHeight}px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+    font: 700 12px/1 system-ui, sans-serif;
+    letter-spacing: .14em;
+    color: #7dd3fc;
+    background: var(--bg-header, #0f172a);
+    border-bottom: 1px solid #1e293b;
+    -webkit-app-region: drag;
+    user-select: none;
+    z-index: 2147483647;
+  }
+  .min-h-screen { min-height: calc(100vh - ${titleBarHeight}px) !important; }
+  header.sticky { top: ${titleBarHeight}px !important; }
+`;
+nativeTheme.themeSource = 'dark';
 const webDirectory = resolve(__dirname, 'web');
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -56,6 +85,11 @@ function createWindow() {
     minWidth: 360,
     minHeight: 540,
     backgroundColor: '#0f172a',
+    autoHideMenuBar: true,
+    ...(hasTitleBarOverlay ? {
+      titleBarStyle: 'hidden',
+      titleBarOverlay: { color: '#0f172a', symbolColor: '#e2e8f0', height: titleBarHeight },
+    } : {}),
     webPreferences: {
       partition: 'persist:phyzix',
       contextIsolation: true,
@@ -63,6 +97,9 @@ function createWindow() {
       sandbox: true,
     },
   });
+  if (hasTitleBarOverlay) {
+    window.webContents.on('dom-ready', () => { void window.webContents.insertCSS(titleBarCss); });
+  }
   window.webContents.setWindowOpenHandler(({ url }) => {
     openExternal(url);
     return { action: 'deny' };
