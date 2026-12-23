@@ -21,6 +21,7 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
   const [pendingToken, setPendingToken] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [cooldown, setCooldown] = useState(false);
 
   useEffect(() => {
@@ -32,11 +33,14 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
   async function sendCode(address: string) {
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       await sendAccountCode(config, { email: address }, registering);
+      const repeated = destination === address;
       setDestination(address);
       setCode('');
       setCooldown(true);
+      setNotice(`${repeated ? 'Код отправлен повторно' : 'Код отправлен'} на ${address}. Проверь почту и «Спам».`);
     } catch (reason) {
       setError(reason instanceof Error && reason.name === 'Error' ? reason.message : 'Не удалось отправить код. Попробуй снова.');
     } finally { setBusy(false); }
@@ -47,6 +51,7 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
     if (busy) return;
     setError('');
     if (!destination) {
+      setNotice('');
       const address = email.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
         setError('Введи корректный адрес электронной почты.');
@@ -90,11 +95,13 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
 
   return <form noValidate onSubmit={submit} className="w-full space-y-3 rounded-xl border border-slate-700 bg-slate-950 p-4 sm:max-w-sm">
     <h2 className="font-bold text-white">{registering ? 'Регистрация' : 'Вход по почте'}</h2>
+    {notice && <p role="status" aria-live="polite"
+      className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
     {!destination ? <label className="block space-y-2"><span className="block font-semibold text-slate-200">Электронная почта</span>
       <input type="email" autoComplete="email" maxLength={254} required className={inputStyle}
         value={email} onChange={event => setEmail(event.target.value)} />
     </label> : <>
-      <p className="break-all text-slate-400">Код отправлен на {destination}.</p>
+      <p className="text-sm text-slate-400">Введи код из письма, чтобы продолжить.</p>
       <label className="block space-y-2"><span className="block font-semibold text-slate-200">Код из письма</span>
         <input key={destination} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}"
           className={inputStyle} value={code} required maxLength={10} readOnly={!!pendingToken}
@@ -107,7 +114,7 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
     {error && <p role="alert" className="text-sm text-slate-200">{error}</p>}
     <div className="flex flex-wrap gap-2">
       <button type="submit" className={primary} disabled={busy}>
-        {busy ? 'Подожди…' : destination ? (registering ? 'Создать аккаунт' : 'Войти') : 'Получить код'}
+        {busy ? (destination ? 'Подожди…' : 'Отправляем код…') : destination ? (registering ? 'Создать аккаунт' : 'Войти') : 'Получить код'}
       </button>
       {destination && !pendingToken && <button type="button" className={secondary} disabled={busy || cooldown}
         onClick={() => { void sendCode(destination); }}>Отправить ещё раз</button>}
@@ -118,6 +125,7 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
           setPendingToken(undefined);
           setPasswordSaved(false);
           setError('');
+          setNotice('');
           setCooldown(false);
         } else close();
       }}>{destination ? 'Сменить почту' : 'Закрыть'}</button>

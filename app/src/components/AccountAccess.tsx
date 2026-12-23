@@ -111,6 +111,7 @@ export function PasswordRecoveryForm({ config, close, initialEmail, loggedIn }: 
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   async function perform(action: () => Promise<void>) {
     if (busy) return;
@@ -122,10 +123,14 @@ export function PasswordRecoveryForm({ config, close, initialEmail, loggedIn }: 
   }
 
   async function request(target: { email: string } | { phone: string }) {
+    setNotice('');
     await sendAccountCode(config, target);
     setDestination(target);
     setCode('');
     cooldown.sent();
+    setNotice('email' in target
+      ? `Код отправлен на ${target.email}. Проверь почту и «Спам».`
+      : `Код отправлен на ${target.phone}. Проверь SMS.`);
   }
 
   function submit(event: FormEvent) {
@@ -152,11 +157,13 @@ export function PasswordRecoveryForm({ config, close, initialEmail, loggedIn }: 
 
   return <form className={card} onSubmit={submit}>
     <h2 className="font-bold text-white">{loggedIn ? 'Установить или изменить пароль' : 'Восстановление пароля'}</h2>
+    {notice && <p role="status" aria-live="polite"
+      className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
     {!destination && <>
       {!loggedIn && sms && <div className="flex flex-wrap gap-2" role="group" aria-label="Способ восстановления">
         {(['email', 'sms'] as const).map(item => <button key={item} type="button" aria-pressed={channel === item}
           className={channel === item ? primary : secondary} disabled={busy}
-          onClick={() => { setChannel(item); setAddress(item === 'email' ? initialEmail : ''); setError(''); }}>
+          onClick={() => { setChannel(item); setAddress(item === 'email' ? initialEmail : ''); setError(''); setNotice(''); }}>
           {item === 'email' ? 'По почте' : 'По SMS'}
         </button>)}
       </div>}
@@ -169,14 +176,14 @@ export function PasswordRecoveryForm({ config, close, initialEmail, loggedIn }: 
       {channel === 'sms' && <p className="text-sm text-slate-400">Используй номер, который уже подтвердил в профиле.</p>}
     </>}
     {destination && !token && <>
-      <p className="break-all text-sm text-slate-400">Код отправлен на {'email' in destination ? destination.email : destination.phone}.</p>
+      <p className="text-sm text-slate-400">Введи код, чтобы продолжить.</p>
       <CodeInput value={code} onChange={setCode} label={'email' in destination ? 'Код из письма' : 'Код из SMS'} />
     </>}
     {token && <NewPasswordFields value={password} confirmation={confirmation} onChange={setPassword} onConfirm={setConfirmation} locked={saved} />}
     {error && <p role="alert" className="text-sm">{error}</p>}
     <div className="flex flex-wrap gap-2">
       <button className={primary} type="submit" disabled={busy}>
-        {busy ? 'Подожди…' : token ? 'Сохранить пароль' : destination ? 'Подтвердить код' : 'Получить код'}
+        {busy ? (destination ? 'Подожди…' : 'Отправляем код…') : token ? 'Сохранить пароль' : destination ? 'Подтвердить код' : 'Получить код'}
       </button>
       {destination && !token && <button className={secondary} type="button" disabled={busy || cooldown.waiting}
         onClick={() => { void perform(() => request(destination)); }}>Отправить ещё раз</button>}
@@ -194,16 +201,19 @@ export function RecoveryPhoneForm({ config, close, email }: BaseProps & { email:
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || !sms || stage === 'saved') return;
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       if (stage === 'email') {
         await sendAccountCode(config, { email });
         setStage('emailCode');
+        setNotice(`Код отправлен на ${email}. Проверь почту и «Спам».`);
       } else if (stage === 'emailCode') {
         const confirmed = await verifyAccountCode(config, { email }, code, 'email');
         setToken(await acceptRecovery(config, confirmed, { email }));
@@ -216,9 +226,11 @@ export function RecoveryPhoneForm({ config, close, email }: BaseProps & { email:
         setNumber(normalized);
         setCode('');
         setStage('phoneCode');
+        setNotice(`SMS с кодом отправлено на ${normalized}.`);
       } else {
         await confirmPhoneLink(config, token, number, code);
         setStage('saved');
+        setNotice(`Номер ${number} подтверждён.`);
       }
     } catch (reason) { setError(messageFor(reason)); }
     finally { setBusy(false); }
@@ -226,6 +238,8 @@ export function RecoveryPhoneForm({ config, close, email }: BaseProps & { email:
 
   return <form className={card} onSubmit={submit}>
     <h2 className="font-bold text-white">Номер для восстановления</h2>
+    {notice && <p role="status" aria-live="polite"
+      className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
     {sms === undefined && <p role="status">Проверяем доступность SMS…</p>}
     {sms === false && <p className="text-sm text-slate-400">SMS пока недоступно. Пароль можно восстановить по почте.</p>}
     {sms && stage === 'email' && <p className="text-sm text-slate-400">Сначала подтверди почту, затем введи код из SMS на новый номер.</p>}
@@ -239,7 +253,7 @@ export function RecoveryPhoneForm({ config, close, email }: BaseProps & { email:
     {error && <p role="alert" className="text-sm">{error}</p>}
     <div className="flex flex-wrap gap-2">
       {sms && stage !== 'saved' && <button className={primary} type="submit" disabled={busy}>
-        {busy ? 'Подожди…' : stage === 'email' ? 'Получить код по почте' : stage === 'phone' ? 'Получить SMS' : 'Подтвердить код'}
+        {busy ? (stage === 'email' || stage === 'phone' ? 'Отправляем…' : 'Подожди…') : stage === 'email' ? 'Получить код по почте' : stage === 'phone' ? 'Получить SMS' : 'Подтвердить код'}
       </button>}
       {stage === 'phoneCode' && <button className={secondary} type="button" disabled={busy}
         onClick={() => { setCode(''); setError(''); setStage('phone'); }}>Сменить номер</button>}
