@@ -56,7 +56,7 @@ function Setup({ save, busy }: { save: SaveSchoolProgress; busy: boolean }) {
       {step === 1 && <p className="text-sm text-slate-400">Темп меняет подбор заданий. Новый учебный шаг открывается раз в сутки при любом темпе.</p>}
       {step === 2 && <Choice values={[...goals]} selected={goal} title={value => goalLabels[value]} pick={setGoal} />}
       {step === 3 && <div className="space-y-2 text-slate-200">
-        <p>{grade} класс · {paceLabels[pace]} темп · {goalLabels[goal]} уровень</p>
+        <p>{grade} класс, {paceLabels[pace]} темп, {goalLabels[goal]} уровень</p>
         <p>Первый урок — {schoolCourses[grade][0].lessons[0].title.toLowerCase()}.</p>
       </div>}
       <div className="flex flex-wrap justify-between gap-2">
@@ -80,7 +80,7 @@ function Assessment({ program, busy, save, lessons }: {
 }) {
   const [showReview, setShowReview] = useState(false);
   const step = schoolSteps(program.grade)[program.index];
-  const title = step ? 'Контрольная · ' + step.theme.title : 'Итоговая работа';
+  const title = step ? 'Контрольная: ' + step.theme.title : 'Итоговая работа';
   const items = assessmentFor(program);
   const result = step ? program.result : program.final;
   const [rating, setRating] = useState('');
@@ -104,7 +104,7 @@ function Assessment({ program, busy, save, lessons }: {
         }} />
     </>}
     {result && <>
-      <p className="text-xl font-semibold text-slate-100" role="status">{result.correct} из {result.total} · {(Math.floor(result.correct * 1000 / result.total) / 10).toLocaleString('ru-RU')}%</p>
+      <p className="text-xl font-semibold text-slate-100" role="status">{result.correct} из {result.total}, {(Math.floor(result.correct * 1000 / result.total) / 10).toLocaleString('ru-RU')}%</p>
       {!!result.mistakes.length && <>
         <button className={secondary} aria-expanded={showReview} onClick={() => setShowReview(value => !value)}>
           {showReview ? 'Свернуть повторение' : 'Посмотреть, что повторить'}
@@ -119,7 +119,7 @@ function Assessment({ program, busy, save, lessons }: {
         {!step && <button className={primary} disabled={busy} onClick={() => { void save({ ...program, finished: true }); }}>Завершить программу</button>}
       </div>}
       {program.finished && (program.rating !== null
-        ? <p className="text-emerald-300" role="status">Оценка сохранена · {program.rating} из 100</p>
+        ? <p className="text-emerald-300" role="status">Оценка сохранена: {program.rating} из 100</p>
         : <form className="space-y-3" onSubmit={event => {
           event.preventDefault();
           const value = Number(rating);
@@ -235,7 +235,7 @@ export default function LearningSection({ onBackToMenu }: { onBackToMenu: () => 
   const previewBookmarks = showRequested?.grade === program?.grade ? bookmarks : undefined;
   if (ready && showRequested) return <section id="lesson-workspace" className={card + ' mx-auto max-w-3xl scroll-mt-32 space-y-4'}>
     <BackButton onClick={() => showView('menu')}>Вернуться к программе</BackButton>
-    <p className="text-sm font-semibold text-sky-300">Разбор урока · {showRequested.grade} класс</p>
+    <p className="text-sm font-semibold text-sky-300">Разбор урока, {showRequested.grade} класс</p>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <h1 className="text-2xl font-bold text-white">{showRequested.title}</h1>
       {previewBookmarks && <BookmarkButton id={topicBookmark(showRequested.id)} title={showRequested.title} label="В тетрадь" actions={previewBookmarks} />}
@@ -255,7 +255,7 @@ export default function LearningSection({ onBackToMenu }: { onBackToMenu: () => 
     </BackButton>
     <section className={card + ' phyzix-panel-enter'}>
       <p className="mb-2 flex items-center gap-2 font-semibold text-sky-300">
-        <GraduationCap className="size-5" aria-hidden="true" />Физика · {program ? program.grade + ' класс' : '7–11 классы'}
+        <GraduationCap className="size-5" aria-hidden="true" />Физика: {program ? program.grade + ' класс' : '7–11 классы'}
       </p>
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Личная учебная программа</h1>
       {program && view !== 'menu' && <p className="mt-2 text-slate-300">{programSections.find(item => item.id === view)?.title}</p>}
@@ -284,9 +284,9 @@ export default function LearningSection({ onBackToMenu }: { onBackToMenu: () => 
     {program && bookmarks && view === 'route' &&
       <section className={card + ' phyzix-panel-enter'}>
         <h2 className="text-lg font-bold text-white">Маршрут</h2>
-        <p className="mb-4 mt-2 text-slate-300">{program.index} из {steps.length} шагов · {paceLabels[program.pace]} темп · {goalLabels[program.goal]} уровень</p>
+        <p className="mb-4 mt-2 text-slate-300">{program.index} из {steps.length} шагов, {paceLabels[program.pace]} темп, {goalLabels[program.goal]} уровень</p>
         {program.previousLessons.length > 0 && <p className="mb-3 text-sm text-slate-400">Уроки из прежнего маршрута отмечены в списке. Текущий маршрут начинается с вводной темы.</p>}
-        {!routeTheme && <SectionMenu label="Темы маршрута" items={course.map(theme => ({ id: theme.id, title: theme.section + ' · ' + theme.title }))}
+        {!routeTheme && <SectionMenu label="Темы маршрута" items={course.map(theme => ({ id: theme.id, title: theme.section + ': ' + theme.title }))}
           onSelect={id => {
             setThemeId(id);
             pageAddress('learning', undefined, id, false, 'route');

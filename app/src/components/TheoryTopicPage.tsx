@@ -134,7 +134,7 @@ export function TheoryTopicPage({ curriculum, interactive, part, onPart, onBack,
         <FormulaBlock formula={interactive.formula} />
         <dl className="space-y-2">{interactive.siUnits.map(unit => <div key={unit.symbol} className="flex flex-wrap gap-x-3">
           <dt className="font-mono font-bold text-sky-300">{unit.symbol}</dt>
-          <dd className={body}>{unit.name} · {unit.unit}</dd>
+          <dd className={body}>{unit.name}, {unit.unit}</dd>
         </div>)}</dl>
       </article>}
       {curriculum?.detailedTheory && <details className="rounded-xl border border-slate-700 p-3">

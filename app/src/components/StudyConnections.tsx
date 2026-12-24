@@ -76,6 +76,6 @@ export function LessonReturnLink({ id }: { id?: string }) {
   const lesson = linkedLesson(id);
   if (!lesson) return null;
   return <nav aria-label="Возврат к уроку" className="sticky top-28 z-20 w-fit max-w-full rounded-xl bg-slate-950/95 shadow-md md:top-20">
-    <a className={linkStyle} href={lessonAddress(lesson)}>Вернуться к уроку · {lesson.title}</a>
+    <a className={linkStyle} href={lessonAddress(lesson)}>Вернуться к уроку: {lesson.title}</a>
   </nav>;
 }

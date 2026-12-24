@@ -531,7 +531,7 @@ export const AITutor: React.FC<AITutorProps> = ({
                 ))}
                 {(theory || recommendation) && <nav aria-label="Продолжение разбора" className="mt-3 flex flex-wrap gap-2">
                   {theory && <a className="rounded-lg border border-slate-700 px-3 py-2 font-semibold text-sky-300 hover:border-sky-400" href={theory.href}>
-                    Теория · {theory.title}
+                    Теория: {theory.title}
                   </a>}
                   {recommendation && <a className="rounded-lg border border-slate-700 px-3 py-2 font-semibold text-sky-300 hover:border-sky-400"
                     href={studyAddress('practice', { grade: recommendation.grade, topic: recommendation.topicId, task: recommendation.id })}>

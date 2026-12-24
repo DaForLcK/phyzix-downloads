@@ -103,7 +103,7 @@ export default function LessonPath({ session, program, busy, save }: {
     <div className="mb-5">
       <p className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold text-slate-400">
         <span>{getSkill(session.id).title}</span>
-        <span>{!current ? 'Итог урока' : retry ? 'Повторение · осталось ' + progress.pending.length : 'Шаг ' + (progress.position + 1) + ' из ' + cards.length}</span>
+        <span>{!current ? 'Итог урока' : retry ? 'Повторение, осталось ' + progress.pending.length : 'Шаг ' + (progress.position + 1) + ' из ' + cards.length}</span>
       </p>
       <div className="h-2 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Прогресс урока"
         aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed}>
@@ -125,8 +125,8 @@ export default function LessonPath({ session, program, busy, save }: {
     </>}
     {!current && <>
       <div className="mb-5 grid gap-2 rounded-xl border border-sky-500/40 p-4 text-slate-200">
-        <p><BadgeCheck className="mr-2 inline size-5 text-emerald-500" aria-hidden="true" />Верно с первой попытки · {exerciseCount - missed} из {exerciseCount}</p>
-        {missed > 0 && <p><Check className="mr-2 inline size-5 text-emerald-500" aria-hidden="true" />Исправлено заданий · {missed}</p>}
+        <p><BadgeCheck className="mr-2 inline size-5 text-emerald-500" aria-hidden="true" />Верно с первой попытки: {exerciseCount - missed} из {exerciseCount}</p>
+        {missed > 0 && <p><Check className="mr-2 inline size-5 text-emerald-500" aria-hidden="true" />Исправлено заданий: {missed}</p>}
       </div>
       <button className={primary} type="button" disabled={busy} onClick={() => { void finish(); }}>Завершить урок</button>
     </>}

@@ -128,7 +128,7 @@ export const OverallProgressSection: React.FC<OverallProgressSectionProps> = ({
               {totalSolvedAll} / {totalTasksAll}
             </div>
             <p className="text-xs text-slate-400">
-              {totalTasksAll - extraTasks} в основных темах · {extraTasks} в «Дополнительно»
+              Основные темы: {totalTasksAll - extraTasks}, дополнительно: {extraTasks}
             </p>
             <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-2">
               <div

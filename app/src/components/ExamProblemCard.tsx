@@ -35,7 +35,7 @@ export const ExamProblemCard: React.FC<ExamProblemCardProps> = ({ problem, onAsk
   }, []);
 
   const handleCopySolution = async () => {
-    const textToCopy = `[Авторская задача · подготовка к ${problem.examType}]\n${problem.title}\n\nУСЛОВИЕ:\n${problem.condition}\n\nОТВЕТ: ${problem.answer}`;
+    const textToCopy = `[Авторская задача, подготовка к ${problem.examType}]\n${problem.title}\n\nУСЛОВИЕ:\n${problem.condition}\n\nОТВЕТ: ${problem.answer}`;
     const ok = await copyText(textToCopy);
     setCopied(ok);
     setCopyFailed(!ok);

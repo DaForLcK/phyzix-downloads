@@ -553,7 +553,7 @@ export const PracticeTaskHub: React.FC<PracticeTaskHubProps> = ({
 
       {similar && <div className="space-y-2 border-b border-slate-800 pb-3">
         <button type="button" onClick={goBackFromSimilar} className="text-sm font-semibold text-sky-300">← Назад к задаче</button>
-        <h3 className="scroll-mt-24 font-semibold text-white" tabIndex={-1} ref={similarHeading}>Похожая задача · {similar.title}</h3>
+        <h3 className="scroll-mt-24 font-semibold text-white" tabIndex={-1} ref={similarHeading}>Похожая задача: {similar.title}</h3>
       </div>}
       {!similar && <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -767,7 +767,7 @@ export const PracticeTaskHub: React.FC<PracticeTaskHubProps> = ({
                     </span>
 
                     <span className="text-xs text-slate-400">{kindLabel}</span>
-                    {searchScope === 'bank' && <span className="text-xs text-slate-400">{task.grade} класс · {task.topicTitle}</span>}
+                    {searchScope === 'bank' && <span className="text-xs text-slate-400">{task.grade} класс, {task.topicTitle}</span>}
                     {alreadyVerified && (
                       <span className="text-xs text-emerald-400 flex items-center gap-1">
                         <Check className="w-3 h-3" /> Ответ подтверждён
@@ -845,7 +845,7 @@ export const PracticeTaskHub: React.FC<PracticeTaskHubProps> = ({
                               placeholder={formula ? 'Введите формулу' : field.unit ? `Ответ (${field.unit})` : 'Введите ответ'}
                               className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-white focus:border-sky-500 aria-invalid:border-rose-500"
                             />
-                            {formula && <span className="mt-1 block text-slate-400">Регистр букв важен. Для умножения можно использовать · или *.</span>}
+                            {formula && <span className="mt-1 block text-slate-400">Регистр букв важен. Для умножения можно использовать * или ×.</span>}
                           </label>
                         );
                       })}

@@ -11,7 +11,7 @@ export function PracticeSource({ reference, showSource = true }: { reference: Re
 
   if (reference.onlineUrl) return (
     <div className="space-y-1 text-xs text-slate-400">
-      {showSource && <p>{reference.title} · стр. {reference.page} PDF</p>}
+      {showSource && <p>{reference.title}, стр. {reference.page}, PDF</p>}
       <a href={`${reference.onlineUrl}#page=${reference.page}`} target="_blank" rel="noopener noreferrer"
         className="inline-flex items-center gap-1 rounded py-1 text-sky-400 hover:underline">
         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -22,7 +22,7 @@ export function PracticeSource({ reference, showSource = true }: { reference: Re
 
   return (
     <div className="space-y-1 text-xs text-slate-400">
-      {showSource && <p>{reference.title} · стр. {reference.page} PDF</p>}
+      {showSource && <p>{reference.title}, стр. {reference.page}, PDF</p>}
       <button type="button"
         className="inline-flex items-center gap-1 rounded py-1 text-sky-400 hover:underline"
         onClick={() => {

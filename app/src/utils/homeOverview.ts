@@ -84,7 +84,7 @@ export function learningOverview(program: SchoolProgram | null, now = new Date()
     };
   }
   const steps = schoolSteps(program.grade);
-  const meta = `${paceNames[program.pace]} темп · ${goalNames[program.goal]} уровень`;
+  const meta = `${paceNames[program.pace]} темп, ${goalNames[program.goal]} уровень`;
   const progress = Math.round(Math.min(program.index, steps.length) / steps.length * 100);
   const stepLabel = program.index < steps.length ? `Шаг ${program.index + 1} из ${steps.length}` : 'Все шаги пройдены';
   if (program.finished) {

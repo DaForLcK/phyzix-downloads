@@ -12,7 +12,7 @@ test('home rating starts at 1000 for the default control', () => {
   const summary = readContestRatingSummary(storage({}));
   assert.equal(summary.rating, 1000);
   assert.equal(summary.played, false);
-  assert.equal(summary.label, '8 класс · смешанные · любая сложность · 5 мин');
+  assert.equal(summary.label, '8 класс, смешанные, любая сложность, 5 мин');
 });
 
 test('home rating reads the saved control settings and matching solo stats', () => {
@@ -29,7 +29,7 @@ test('home rating reads the saved control settings and matching solo stats', () 
   assert.equal(summary.attempts, 15);
   assert.equal(summary.bestStreak, 4);
   assert.equal(summary.played, true);
-  assert.equal(summary.label, '9 класс · расчётные · средние · 10 мин');
+  assert.equal(summary.label, '9 класс, расчётные, средние, 10 мин');
 });
 
 test('home learning card offers to create a program when none exists', () => {

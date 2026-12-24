@@ -20,7 +20,7 @@ export function Quiz({ items, submitLabel, busy, onSubmit }: {
     void onSubmit(checkQuiz(items, answers));
   }}>
     {items.map(({ skill, question }, index) => <label key={question.prompt} className="block space-y-2">
-      <span className="block text-slate-200">{items.length > 4 ? getSkill(skill).title + ' · ' : ''}{question.prompt}</span>
+      <span className="block text-slate-200">{items.length > 4 ? getSkill(skill).title + ': ' : ''}{question.prompt}</span>
       <input className={inputStyle} value={answers[index]} maxLength={100} required autoComplete="off"
         placeholder="Введи ответ" onChange={event => setAnswers(answers.map((value, i) => i === index ? event.target.value : value))} />
     </label>)}
@@ -36,7 +36,7 @@ export function Experiment({ id, showModelLink = true }: { id: string; showModel
     <div className="space-y-3 rounded-xl border border-sky-700/50 bg-sky-950/30 p-4">
       <label className="block font-semibold text-sky-200">
         <SlidersHorizontal className="mr-2 inline size-4" aria-hidden="true" />
-        {skill.label} · {skill.values[position]}
+        {skill.label}: {skill.values[position]}
         <input type="range" min={0} max={2} step={1} value={position} aria-valuetext={String(skill.values[position])}
           onChange={event => setPosition(Number(event.target.value))} className="mt-3 block w-full accent-sky-400" />
       </label>

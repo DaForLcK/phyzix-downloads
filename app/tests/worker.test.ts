@@ -19,7 +19,7 @@ test('Worker API validates messages and offers honest offline answers', async ()
 test('diffusion uses live lab context and offers a related exercise after follow-ups', async () => {
   const prompt = { role: 'user', content: 'Объясни диффузию и броуновское движение для 7 класса. В симуляторе температура T = 300 К, среда: жидкость.' };
   const first = await (await send('/api/chat', { grade: 8, messages: [prompt] })).text();
-  assert.match(first, /Диффузия · 7 класс/);
+  assert.match(first, /Диффузия, 7 класс/);
   assert.match(first, /300 К.*жидкость/);
   const next = await (await send('/api/chat', { messages: [prompt, { role: 'user', content: 'А почему именно так происходит?' }, {role:'user',content:'Дай похожую задачу с решением'}] })).text();
   assert.match(next, /Решение.*t₂\/t₁/);

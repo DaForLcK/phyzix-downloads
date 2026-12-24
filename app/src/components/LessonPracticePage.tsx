@@ -18,11 +18,11 @@ export default function LessonPracticePage({ lesson, level, savedQuestion }: { l
     <BackButton href={selected ? studyAddress('learning', { tab: 'notebook' }) : lessonAddress(lesson)}>
       {selected ? 'Вернуться в учебную тетрадь' : 'Вернуться к уроку'}
     </BackButton>
-    <p className="text-sm font-semibold text-sky-300">Практика · {lesson.grade} класс</p>
+    <p className="text-sm font-semibold text-sky-300">Практика, {lesson.grade} класс</p>
     <h1 className="text-2xl font-bold text-white">{lesson.title}</h1>
     {questions.map(({ question, index }) => <div key={question.prompt} ref={revealTask} className="rounded-xl border border-slate-700 p-4">
       {solved.includes(index)
-        ? <p className="text-emerald-300" role="status">{question.prompt} · Верно</p>
+        ? <p className="text-emerald-300" role="status">{question.prompt} — верно</p>
         : <SchoolAnswer item={{ skill: lesson.id, question }} busy={false} marked
             onAnswer={async (_, accepted) => { if (accepted) setSolved(previous => [...previous, index]); }} />}
     </div>)}

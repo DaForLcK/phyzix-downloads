@@ -34,7 +34,7 @@ export function contestControlLabel(settings: ContestSettings) {
   const type = settings.type === 'all' ? 'смешанные' : settings.type === 'qualitative' ? 'на понимание' : 'расчётные';
   const level = settings.level === 'all' ? 'любая сложность' : settings.level === 'easy' ? 'лёгкие'
     : settings.level === 'medium' ? 'средние' : 'сложные';
-  return `${settings.grade} класс · ${type} · ${level} · ${settings.minutes} мин`;
+  return `${settings.grade} класс, ${type}, ${level}, ${settings.minutes} мин`;
 }
 
 // Estimate the time for reading, working through the solution and entering the answers.

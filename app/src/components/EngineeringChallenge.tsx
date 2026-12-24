@@ -21,7 +21,7 @@ export function EngineeringChallenge({entry}:{entry:EngineeringEntry}) {
     setHintLevels(old=>old.map((level,i)=>results[i].state==='wrong'||results[i].state==='invalid'?Math.min(level+1,answerSet.fields[i].hints.length):level));
   };
   return <section className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 sm:p-6 space-y-4">
-    <div><h3 className="font-bold text-white">4. 📐 ИНЖЕНЕРНЫЙ ВЫЗОВ</h3><p className="text-xs text-amber-400 mt-1">Тренировочная задача · {entry.grade<=9?'основа для ОГЭ':'уровень школьной подготовки к ЕГЭ'}</p></div>
+    <div><h3 className="font-bold text-white">4. 📐 ИНЖЕНЕРНЫЙ ВЫЗОВ</h3><p className="text-xs text-amber-400 mt-1">Тренировочная задача: {entry.grade<=9?'основа для ОГЭ':'уровень школьной подготовки к ЕГЭ'}</p></div>
     <p className="text-sm leading-relaxed text-slate-300">{entry.challenge}</p>
     {answerSet.note&&<p className="rounded-lg bg-slate-900/70 p-3 text-xs text-slate-400">{answerSet.note}</p>}
     <form onSubmit={submit} noValidate className="space-y-4">

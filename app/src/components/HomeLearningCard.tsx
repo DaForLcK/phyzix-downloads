@@ -26,7 +26,7 @@ export default function HomeLearningCard({ onOpenLearning }: { onOpenLearning: (
           <span className="block h-full rounded-full bg-sky-400" style={{ width: `${overview.progress}%` }} />
         </div>
       </div>}
-      {overview.grade && <p className="mt-3 text-xs text-slate-500">{overview.grade} класс · {overview.meta}</p>}
+      {overview.grade && <p className="mt-3 text-xs text-slate-500">{overview.grade} класс, {overview.meta}</p>}
       <div className="mt-5">
         <button type="button" className={primary + ' inline-flex items-center gap-2'} onClick={() => onOpenLearning(overview.openLesson)}>
           {icon}{overview.actionLabel}

@@ -69,7 +69,7 @@ export const EngineeringIndicators = memo(function EngineeringIndicators({ model
               </div>
               {pistonStroke && (
                 <div className="space-y-1">
-                  <p className="text-[11px] text-slate-400">Ход малого поршня для сравнения · 20 см</p>
+                  <p className="text-[11px] text-slate-400">Ход малого поршня для сравнения: 20 см</p>
                   <div aria-hidden="true" className="h-1.5 rounded-full bg-slate-800">
                     <div className="h-full rounded-full bg-amber-400" style={{ width: width(20) }} />
                   </div>
@@ -83,7 +83,7 @@ export const EngineeringIndicators = memo(function EngineeringIndicators({ model
       {parameter && changedValue !== undefined && (
         <p className="border-t border-slate-800 pt-2 text-xs leading-relaxed text-slate-300">
           <span className="block text-[11px] text-slate-400">Последний ползунок</span>
-          {parameter.label} · <strong className="text-sky-300">{engineeringNumber(changedValue)} {parameter.unit}</strong>
+          {parameter.label}: <strong className="text-sky-300">{engineeringNumber(changedValue)} {parameter.unit}</strong>
         </p>
       )}
     </section>

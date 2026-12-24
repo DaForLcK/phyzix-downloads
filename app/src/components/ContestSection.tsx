@@ -139,7 +139,7 @@ function AnswerRhythm({ history }: { history: RoundAnswer[] }) {
     {recent.map((answer, index) => <span key={index}
       className={`contest-bar min-w-[3px] max-w-[10px] flex-1 rounded-sm ${answer.correct ? 'bg-emerald-400' : 'bg-rose-400/70'}`}
       style={{ height: `${Math.max(12, Math.round(Math.min(1, answer.seconds / longest) * 100))}%`, animationDelay: `${index * 14}ms` }}
-      title={`${answer.correct ? 'Верно' : 'Неверно'} · ${formatSeconds(answer.seconds)} · ${difficultyLabels[answer.difficulty]}`} />)}
+      title={`${answer.correct ? 'Верно' : 'Неверно'}, ${formatSeconds(answer.seconds)}, ${difficultyLabels[answer.difficulty]}`} />)}
   </div>;
 }
 
@@ -150,7 +150,7 @@ function RoundTrend({ history }: { history: RoundRecord[] }) {
     {recent.map((round, index) => <span key={round.at + '-' + index}
       className="contest-bar min-w-[4px] flex-1 rounded-sm bg-sky-400/80"
       style={{ height: `${Math.max(14, Math.round(round.points / top * 100))}%`, animationDelay: `${index * 18}ms` }}
-      title={`${round.score} из ${round.completed} · +${round.points}`} />)}
+      title={`${round.score} из ${round.completed}, +${round.points}`} />)}
   </div>;
 }
 
@@ -209,7 +209,7 @@ function RoundStats({ solo, stats }: { solo: Solo; stats: SoloRatingStats }) {
           <p>Рейтинг <strong className="tabular-nums text-sky-300">{stats.rating}</strong></p>
           <p>Раундов <strong className="tabular-nums text-slate-200">{stats.rounds}</strong></p>
           <p>Точность за всё <strong className="tabular-nums text-slate-200">{Math.round(allAccuracy * 100)}%</strong></p>
-          <p>Серия <strong className="tabular-nums text-slate-200">{stats.streak}</strong> · рекорд <strong className="tabular-nums text-slate-200">{stats.bestStreak}</strong></p>
+          <p>Серия <strong className="tabular-nums text-slate-200">{stats.streak}</strong>, рекорд <strong className="tabular-nums text-slate-200">{stats.bestStreak}</strong></p>
         </div>
       </div>
     </div>
@@ -260,7 +260,7 @@ function DuelLeaderboard({ settings }: { settings: ContestSettings }) {
       <button type="button" className={secondary} onClick={() => { setUnavailable(false); setAttempt(value => value + 1); }}>Повторить</button>
     </div> : !board ? <p role="status" className="text-sm text-slate-400">Загружаем рейтинг…</p> : <>
       {board.me && <p className="rounded-lg bg-slate-950/70 px-3 py-2 text-sm">Твой рейтинг <strong className="text-sky-300 tabular-nums">{board.me.rating}</strong>
-        <span className="text-slate-500"> · матчей {board.me.games} · победы/ничьи/поражения {board.me.wins}/{board.me.draws}/{board.me.losses}</span></p>}
+        <span className="text-slate-500">. Матчей {board.me.games}, победы/ничьи/поражения {board.me.wins}/{board.me.draws}/{board.me.losses}</span></p>}
       {board.leaders.length === 0 ? <p className="text-sm text-slate-400">Пока нет рейтинговых результатов.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[30rem] text-left text-sm">
         <caption className="sr-only">Лучшие игроки в дуэлях</caption>
         <thead className="text-xs uppercase tracking-wider text-slate-500"><tr>
@@ -328,7 +328,7 @@ function Question({ data, onAnswer, busy }: { data: ContestQuestion; onAnswer: (
     <div className="grid gap-3">
       {data.fields.map(({ label, unit, choices }, index) => choices?.length ? (
         <fieldset className="min-w-0 space-y-2" key={index}>
-          <legend className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && ` · ${unit}`}</legend>
+          <legend className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && `, ${unit}`}</legend>
           <div className="space-y-2">
             {choices.map((choice, choiceIndex) => <label key={`${choiceIndex}-${choice}`}
               className={'flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors '
@@ -343,7 +343,7 @@ function Question({ data, onAnswer, busy }: { data: ContestQuestion; onAnswer: (
           </div>
         </fieldset>
       ) : <label className="space-y-1" key={index}>
-        <span className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && ` · ${unit}`}</span>
+        <span className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && `, ${unit}`}</span>
         <input className={inputStyle} maxLength={700} required value={values[index]} disabled={busy}
           onChange={event => setValues(previous => previous.map((value, position) => position === index ? event.target.value : value))} />
       </label>)}
@@ -625,7 +625,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
       </button>
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
         <p className="flex items-center gap-2 text-sm font-semibold text-sky-300">
-          <Trophy className="size-5" aria-hidden="true" />Раздел 05 · Соревнования
+          <Trophy className="size-5" aria-hidden="true" />Раздел 5. Соревнования
         </p>
         <h1 id="contest-title" className="text-2xl font-bold text-white sm:text-3xl">Соревнования</h1>
         <p className="text-base text-slate-300">Сразись на время в соло-режиме, вызови друга на онлайн-дуэль или поднимись в общей таблице лидеров.</p>
@@ -708,7 +708,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
         <h2 className="text-lg font-bold">Ждём второго игрока</h2>
         <p className="text-sm text-slate-400">Код комнаты</p>
         <p className="font-mono text-2xl font-bold tracking-[0.2em] text-sky-300">{room.code}</p>
-        <p className="text-sm text-slate-400">Раунд · {room.settings.minutes} мин · {room.count} задач в наборе</p>
+        <p className="text-sm text-slate-400">Раунд: {room.settings.minutes} мин, задач в наборе: {room.count}</p>
         <div className="flex flex-wrap gap-2">
           <button className={secondary} type="button" onClick={async () => {
             try {
@@ -729,7 +729,7 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
       {room.status === 'countdown' && <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{timeForRoom < room.startsAt! ? 'До старта' : 'Загружаем первую задачу…'}</h2>
-          <p className="text-sm text-slate-400">Раунд · {room.settings.minutes} мин</p>
+          <p className="text-sm text-slate-400">Раунд: {room.settings.minutes} мин</p>
         </div>
         <Clock milliseconds={(timeForRoom < room.startsAt! ? room.startsAt! : room.endsAt!) - timeForRoom} />
       </div>}
@@ -749,9 +749,9 @@ export default function ContestSection({ onBack }: { onBack: () => void }) {
         </h2>
         {room.rating && <p className="text-sm text-slate-300">Рейтинг <strong className="tabular-nums text-white">{room.rating.rating}</strong>
           {' '}<span className={`tabular-nums ${room.rating.change >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>({room.rating.change > 0 ? '+' : ''}{room.rating.change})</span>
-          {typeof room.rating.opponentRating === 'number' && <span className="text-slate-500"> · соперник {room.rating.opponentRating} ({room.rating.opponentChange! > 0 ? '+' : ''}{room.rating.opponentChange})</span>}</p>}
+          {typeof room.rating.opponentRating === 'number' && <span className="text-slate-500">; соперник {room.rating.opponentRating} ({room.rating.opponentChange! > 0 ? '+' : ''}{room.rating.opponentChange})</span>}</p>}
         <DuelStats room={room} />
-        <p className="text-xs text-slate-500">Контроль · {contestControlLabel(room.settings)}</p>
+        <p className="text-xs text-slate-500">Контроль: {contestControlLabel(room.settings)}</p>
         <div className="flex flex-wrap gap-2">
           <button className={primary} type="button" onClick={leave}>К режимам</button>
           <button className={secondary} type="button" onClick={() => { leave(); setMode('rating'); }}>Таблица лидеров</button>
