@@ -1,6 +1,6 @@
 export const appDownloadLinks = {
   windows: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-win-x64.exe',
-  android: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/android-v1.0.27/PHYZIX-1.0.27-android.apk',
+  android: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/android-v1.0.28/PHYZIX-1.0.28-android.apk',
   linux: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-linux-x86_64.AppImage',
   macArm64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-mac-arm64.dmg',
   macX64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-mac-x64.dmg',
