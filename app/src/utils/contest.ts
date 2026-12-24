@@ -97,7 +97,7 @@ export function contestQuestion(task: PracticeTask) {
   return {
     condition: task.condition,
     figures: (task.edition?.figures ?? []).map(({ src, alt }) => ({ src, alt })),
-    fields: practiceAnswerFields(task).map(({ label, unit }) => ({ label, unit })),
+    fields: practiceAnswerFields(task).map(({ label, unit, choices }) => ({ label, unit, choices })),
   };
 }
 

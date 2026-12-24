@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { PracticeTask } from '../src/data/practiceTaskBank';
-import { contestTasks, estimatedContestSeconds, type ContestSettings } from '../src/utils/contest';
+import { contestQuestion, contestTasks, estimatedContestSeconds, type ContestSettings } from '../src/utils/contest';
 
 const settings: ContestSettings = { grade: 9, type: 'quantitative', level: 'hard', minutes: 5 };
 const short: PracticeTask = {
@@ -35,4 +35,16 @@ test('a round has no task-count or total-time cap, keeps unique conditions and r
   assert.deepEqual(contestTasks(tasks, { ...settings, grade: 10 }), []);
   assert.deepEqual(contestTasks(tasks, { ...settings, type: 'qualitative' }), []);
   assert.deepEqual(contestTasks(tasks, { ...settings, level: 'medium' }), []);
+});
+
+test('contest questions keep answer choices for statement-selection tasks', () => {
+  const task: PracticeTask = {
+    ...short,
+    answerParts: [{ label: 'Выберите утверждение', answers: ['верное'], choices: ['верное', 'неверное'] }],
+  };
+  assert.deepEqual(contestQuestion(task).fields, [{
+    label: 'Выберите утверждение',
+    unit: undefined,
+    choices: ['верное', 'неверное'],
+  }]);
 });

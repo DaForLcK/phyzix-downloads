@@ -326,7 +326,23 @@ function Question({ data, onAnswer, busy }: { data: ContestQuestion; onAnswer: (
     {data.figures.map(figure => <img className="max-h-64 max-w-full rounded-lg bg-white object-contain" src={figure.src}
       alt={figure.alt} key={figure.src} />)}
     <div className="grid gap-3">
-      {data.fields.map(({ label, unit }, index) => <label className="space-y-1" key={index}>
+      {data.fields.map(({ label, unit, choices }, index) => choices?.length ? (
+        <fieldset className="min-w-0 space-y-2" key={index}>
+          <legend className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && ` · ${unit}`}</legend>
+          <div className="space-y-2">
+            {choices.map((choice, choiceIndex) => <label key={`${choiceIndex}-${choice}`}
+              className={'flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors '
+                + (values[index] === choice
+                  ? 'border-sky-500 bg-sky-500/10 text-white'
+                  : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-500')}>
+              <input type="radio" name={`contest-answer-${index}`} value={choice} checked={values[index] === choice} disabled={busy}
+                className="mt-0.5 size-4 shrink-0 accent-sky-500"
+                onChange={() => setValues(previous => previous.map((value, position) => position === index ? choice : value))} />
+              <span>{choice}</span>
+            </label>)}
+          </div>
+        </fieldset>
+      ) : <label className="space-y-1" key={index}>
         <span className="block text-sm font-semibold">{label === 'Выберите ответ' ? 'Ответ' : label}{unit && ` · ${unit}`}</span>
         <input className={inputStyle} maxLength={700} required value={values[index]} disabled={busy}
           onChange={event => setValues(previous => previous.map((value, position) => position === index ? event.target.value : value))} />
