@@ -1,9 +1,9 @@
 export const appDownloadLinks = {
-  windows: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-win-x64.exe',
-  android: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/android-v1.0.28/PHYZIX-1.0.28-android.apk',
-  linux: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-linux-x86_64.AppImage',
-  macArm64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-mac-arm64.dmg',
-  macX64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.17/PHYZIX-1.0.17-mac-x64.dmg',
+  windows: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.18/PHYZIX-1.0.18-win-x64.exe',
+  android: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/android-v1.0.29/PHYZIX-1.0.29-android.apk',
+  linux: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.18/PHYZIX-1.0.18-linux-x86_64.AppImage',
+  macArm64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.18/PHYZIX-1.0.18-mac-arm64.dmg',
+  macX64: 'https://github.com/DaForLcK/phyzix-downloads/releases/download/v1.0.18/PHYZIX-1.0.18-mac-x64.dmg',
   downloadsPage: 'https://phyzix.tail67d4c3.ts.net/',
 } as const;
 
