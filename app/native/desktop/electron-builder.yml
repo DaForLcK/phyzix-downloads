@@ -5,6 +5,7 @@ directories:
   output: ../releases
 files:
   - main.cjs
+  - preload.cjs
   - update.cjs
   - web/**/*
 win:

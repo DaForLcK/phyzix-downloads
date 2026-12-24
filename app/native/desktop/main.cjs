@@ -1,10 +1,12 @@
-const { app, BrowserWindow, Menu, dialog, session, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell, nativeTheme } = require('electron');
 const { readFile } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
-const { createUpdateAction } = require('./update.cjs');
+const { compareVersions, createManualUpdateController, createUpdateController } = require('./update.cjs');
 
 const site = new URL('https://phyzix.tail67d4c3.ts.net');
-const downloads = 'https://phyzix.tail67d4c3.ts.net/';
+const downloads = 'https://phyzix.tail67d4c3.ts.net/download/';
+let mainWindow = null;
+let updateController = null;
 const titleBarHeight = 36;
 const hasTitleBarOverlay = process.platform === 'win32';
 const titleBarCss = `
@@ -78,6 +80,20 @@ function showUpdateMessage(window, message, type = 'info') {
     : dialog.showMessageBox(options);
 }
 
+async function latestDesktopVersion() {
+  const response = await fetch('https://api.github.com/repos/DaForLcK/phyzix-downloads/releases?per_page=20', {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PHYZIX' },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error('GitHub API ' + response.status);
+  const releases = await response.json();
+  const versions = releases
+    .map(release => typeof release?.tag_name === 'string' ? release.tag_name.match(/^v(\d+\.\d+\.\d+)$/)?.[1] : null)
+    .filter(Boolean);
+  if (!versions.length) return null;
+  return versions.sort((a, b) => compareVersions(b, a))[0];
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1180,
@@ -92,11 +108,13 @@ function createWindow() {
     } : {}),
     webPreferences: {
       partition: 'persist:phyzix',
+      preload: resolve(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
     },
   });
+  mainWindow = window;
   if (hasTitleBarOverlay) {
     window.webContents.on('dom-ready', () => { void window.webContents.insertCSS(titleBarCss); });
   }
@@ -108,6 +126,17 @@ function createWindow() {
     if (new URL(url).origin === site.origin) return;
     event.preventDefault();
     openExternal(url);
+  });
+  const initialCheck = setTimeout(() => {
+    if (updateController && !window.isDestroyed()) void updateController.check();
+  }, 5000);
+  const periodicCheck = setInterval(() => {
+    if (updateController && !window.isDestroyed()) void updateController.check();
+  }, 30 * 60 * 1000);
+  window.on('closed', () => {
+    clearTimeout(initialCheck);
+    clearInterval(periodicCheck);
+    if (mainWindow === window) mainWindow = null;
   });
   void window.loadURL(site.href);
 }
@@ -127,9 +156,33 @@ app.whenReady().then(() => {
       return new Response('Network unavailable', { status: 503 });
     }
   });
-  const update = app.isPackaged && process.platform === 'win32'
-    ? createUpdateAction(require('electron-updater').autoUpdater, showUpdateMessage)
-    : null;
+  if (app.isPackaged) {
+    const sendStatus = status => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phyzix:update-status', status);
+    };
+    updateController = process.platform === 'win32'
+      ? createUpdateController(require('electron-updater').autoUpdater, { onStatus: sendStatus })
+      : createManualUpdateController({
+          currentVersion: app.getVersion(),
+          latestVersion: latestDesktopVersion,
+          openDownloads: () => openExternal(downloads),
+          onStatus: sendStatus,
+        });
+    ipcMain.handle('phyzix:update-status', () => updateController.getState());
+    ipcMain.handle('phyzix:update-install', () => updateController.install());
+  }
+  const update = updateController ? async (_item, window) => {
+    const current = updateController.getState();
+    if (current.status === 'downloading' || current.status === 'installing') {
+      await showUpdateMessage(window, 'PHYZIX уже скачивает обновление. Подожди немного.');
+      return;
+    }
+    const result = await updateController.install();
+    if (result.status === 'current') await showUpdateMessage(window, 'У тебя уже последняя версия PHYZIX.');
+    else if (result.status === 'error') {
+      await showUpdateMessage(window, result.message || 'Не удалось обновить PHYZIX. Проверь интернет и попробуй ещё раз.', 'error');
+    }
+  } : null;
   const menu = [];
   if (process.platform === 'darwin') menu.push({ role: 'appMenu' });
   menu.push(

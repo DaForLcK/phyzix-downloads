@@ -37,6 +37,33 @@ public class PhyzixUpdatePlugin extends Plugin {
     private final AtomicBoolean running = new AtomicBoolean();
 
     @PluginMethod
+    public void checkUpdate(PluginCall call) {
+        execute(() -> {
+            try {
+                PackageManager manager = getContext().getPackageManager();
+                int signingFlags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+                PackageInfo installed = manager.getPackageInfo(getContext().getPackageName(), signingFlags);
+                JSONObject update = readManifest();
+                long code = update.getLong("versionCode");
+                String version = update.getString("versionName");
+                String checksum = update.getString("sha256");
+                if (!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+") || !checksum.matches("[0-9a-f]{64}")) {
+                    throw new UpdateError("Некорректные данные обновления.");
+                }
+                JSObject result = new JSObject()
+                        .put("available", code > versionCode(installed))
+                        .put("version", version)
+                        .put("currentVersion", installed.versionName);
+                call.resolve(result);
+            } catch (UpdateError error) {
+                call.reject(error.getMessage());
+            } catch (Exception error) {
+                call.reject("Не удалось проверить обновление.");
+            }
+        });
+    }
+
+    @PluginMethod
     public void installUpdate(PluginCall call) {
         if (!running.compareAndSet(false, true)) {
             call.reject("Обновление уже выполняется.");

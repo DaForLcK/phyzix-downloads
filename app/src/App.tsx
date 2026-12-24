@@ -26,6 +26,7 @@ import HomeLearningCard from './components/HomeLearningCard';
 import HomeRatingCard from './components/HomeRatingCard';
 import { AccountProvider } from './components/AccountContext';
 import { DownloadAppButton } from './components/DownloadAppButton';
+import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { PWAUpdateNotice } from './components/PWAUpdateNotice';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { linkedLesson } from './data/studyLinks';
@@ -292,6 +293,7 @@ export default function App() {
           <AddressAwareApp />
         </AccountProvider>
         <PWAUpdateNotice />
+        <AppUpdateNotice />
       </FavoritesProvider>
     </ThemeProvider>
   );
