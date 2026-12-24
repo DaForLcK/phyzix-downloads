@@ -50,6 +50,24 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
     event.preventDefault();
     if (busy) return;
     setError('');
+    if (registering) {
+      if (!username.trim()) {
+        setError('Введи имя пользователя.');
+        return;
+      }
+      if (!readUsername(username)) {
+        setError('Выбери другое имя и проверь допустимые символы.');
+        return;
+      }
+      if (!passwordSaved && !validAccountPassword(password)) {
+        setError('Пароль должен содержать минимум 10 символов и помещаться в 72 байта.');
+        return;
+      }
+      if (!passwordSaved && password !== confirmation) {
+        setError('Пароли не совпадают.');
+        return;
+      }
+    }
     if (!destination) {
       setNotice('');
       const address = email.trim();
@@ -59,16 +77,6 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
       }
       await sendCode(address);
       return;
-    }
-    if (registering) {
-      if (!readUsername(username)) {
-        setError('Выбери другое имя и проверь допустимые символы.');
-        return;
-      }
-      if (!passwordSaved && (!validAccountPassword(password) || password !== confirmation)) {
-        setError(password !== confirmation ? 'Пароли не совпадают.' : 'Пароль должен содержать минимум 10 символов и помещаться в 72 байта.');
-        return;
-      }
     }
     if (!pendingToken && !/^\d{6,10}$/.test(code)) {
       setError('Введи код из письма — только цифры.');
@@ -97,6 +105,9 @@ function EmailForm({ config, mode, close }: { config: EmailConfig; mode: 'regist
     <h2 className="font-bold text-white">{registering ? 'Регистрация' : 'Вход по почте'}</h2>
     {notice && <p role="status" aria-live="polite"
       className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{notice}</p>}
+    {registering && !destination && <UsernameInput value={username} onChange={setUsername} />}
+    {registering && !destination && !passwordSaved && <NewPasswordFields value={password} confirmation={confirmation}
+      onChange={setPassword} onConfirm={setConfirmation} />}
     {!destination ? <label className="block space-y-2"><span className="block font-semibold text-slate-200">Электронная почта</span>
       <input type="email" autoComplete="email" maxLength={254} required className={inputStyle}
         value={email} onChange={event => setEmail(event.target.value)} />
