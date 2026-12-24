@@ -1,6 +1,6 @@
-// One-time cleanup for service workers installed at the site root before
-// the web app moved to /app/. It removes the old offline caches and
-// unregisters itself so the root always loads the download page.
+// One-time cleanup for service workers installed at /app/ before the web app
+// moved back to the site root. It removes the old offline caches and
+// unregisters itself so the site always loads the current app.
 self.addEventListener('install', () => {
   self.skipWaiting();
 });

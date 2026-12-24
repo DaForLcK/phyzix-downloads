@@ -9,7 +9,7 @@ import { PRACTICE_TOPICS } from './src/data/practiceTaskBank.ts';
 import { literatureTopicData } from './src/data/practiceLiteratureSource.ts';
 
 export default defineConfig(({ mode }) => {
-  const siteBase = mode === 'native' ? '/' : '/app/';
+  const siteBase = '/';
   const topicAssets = PRACTICE_TOPICS.map(topic => [topic.id, JSON.stringify(literatureTopicData(topic.id))] as const);
   const bankRevision = createHash('sha256').update(topicAssets.map(([, data]) => data).join('')).digest('hex').slice(0, 12);
   const bankFiles = Object.fromEntries(topicAssets.map(([id, data]) => [`practice-bank/${bankRevision}/${id}.json`, data]));
@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           skipWaiting: false,
           clientsClaim: false,
-          navigateFallbackDenylist: [platformAuthNavigation, /^\/api(?:\/|\?|$)/],
+          navigateFallbackDenylist: [platformAuthNavigation, /^\/api(?:\/|\?|$)/, /^\/download(?:\/|\?|$)/],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [

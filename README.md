@@ -2,8 +2,8 @@
 
 Этот репозиторий содержит страницу загрузки PHYZIX и полный исходный код приложения.
 
-- Страница загрузки и веб-версия: https://phyzix.tail67d4c3.ts.net/
-- Веб-версия приложения: https://phyzix.tail67d4c3.ts.net/app/
+- Приложение и веб-версия: https://phyzix.tail67d4c3.ts.net/
+- Страница загрузки: https://phyzix.tail67d4c3.ts.net/download/
 - Зеркало страницы загрузки: https://daforlck.github.io/phyzix-downloads/
 - Исходный код приложения: [app/](./app/)
 - Инструкция по запуску и сборке: [app/README.md](./app/README.md)

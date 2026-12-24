@@ -1,5 +1,6 @@
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { appBase, pageAddress, readPageAddress, studyAddress, withAppBase, writePageAddress } from './utils/pageAddress';
+import { visitGreeting } from './utils/visitGreeting';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -140,6 +141,7 @@ function MainApp() {
     setOpenedFromTheory(false);
     requestAnimationFrame(() => window.scrollTo({ top: theoryScroll.current, behavior: 'instant' }));
   };
+  const greeting = visitGreeting();
   const activeAddress = readPageAddress();
   const lessonPractice = activeAddress.section === 'practice' ? linkedLesson(activeAddress.lessonPractice) : undefined;
   const sectionTitle = mainSections.find(section => section.id === mainSection)?.title;
@@ -164,7 +166,7 @@ function MainApp() {
             </span>}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {mainSection === 'home' && <DownloadAppButton />}
+            <DownloadAppButton />
             <ThemeSelector />
             <AccountProfile />
           </div>
@@ -176,13 +178,9 @@ function MainApp() {
         {mainSection === 'home' && <section className="mx-auto max-w-2xl space-y-5 lg:max-w-none" aria-labelledby="main-menu-title">
           <div>
             <p className="text-sm font-semibold text-sky-300">Главное меню</p>
-            <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">С возвращением!</h1>
+            <h1 id="main-menu-title" className="text-2xl font-extrabold text-white sm:text-3xl">{greeting}</h1>
           </div>
           <HomeAccountCard />
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <HomeLearningCard onOpenLearning={openLesson => navigate('learning', openLesson ? 'lesson' : undefined)} />
-            <HomeRatingCard onOpenContest={() => navigate('contest')} />
-          </div>
           <nav aria-label="Основные разделы" className="grid gap-2 pt-1 lg:grid-cols-2">
             {mainSections.map(({ id, title, icon: Icon }) => <a key={id} ref={reveal} href={studyAddress(id)}
               onClick={event => {
@@ -196,6 +194,10 @@ function MainApp() {
               <ChevronRight className="phyzix-action-end ml-auto size-4 shrink-0 text-slate-400" aria-hidden="true" />
             </a>)}
           </nav>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <HomeLearningCard onOpenLearning={openLesson => navigate('learning', openLesson ? 'lesson' : undefined)} />
+            <HomeRatingCard onOpenContest={() => navigate('contest')} />
+          </div>
         </section>}
         {(mainSection === 'catalog' || mainSection === 'practice') && <LessonReturnLink id={activeAddress.fromLesson} />}
         {mainSection === 'catalog' && (

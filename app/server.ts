@@ -317,24 +317,37 @@ app.use('/api', (_req: Request, res: Response) => {
 
 async function startServer() {
   const repoRoot = path.resolve('..');
+  const appDist = path.resolve('dist/client');
   const sendLandingFile = (name: string) => (_req: Request, res: Response) => {
     res.sendFile(path.join(repoRoot, name));
   };
-  app.get('/sw.js', (_req: Request, res: Response) => {
+  app.use((req: Request, res: Response, next) => {
+    if (req.path === '/download') return res.redirect(308, '/download/');
+    next();
+  });
+  app.get(['/download/', '/download/index.html'], sendLandingFile('index.html'));
+  app.get('/download/style.css', sendLandingFile('style.css'));
+  app.get('/download/logo.png', sendLandingFile('logo.png'));
+  app.get('/app/sw.js', (_req: Request, res: Response) => {
     res.type('application/javascript').sendFile(path.resolve('scripts', 'legacy-root-sw.js'));
   });
-  app.get('/', (req: Request, res: Response, next) => {
-    if (req.query.section) return res.redirect(308, '/app/' + req.url.slice(1));
+  app.use((req: Request, res: Response, next) => {
+    if (req.path === '/app' || req.path === '/app/') {
+      const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      return res.redirect(308, '/' + query);
+    }
+    if (req.path.startsWith('/app/')) {
+      return res.redirect(308, '/' + req.originalUrl.slice('/app/'.length));
+    }
     next();
-  }, sendLandingFile('index.html'));
-  app.get('/index.html', sendLandingFile('index.html'));
-  app.get('/style.css', sendLandingFile('style.css'));
-  app.get('/logo.png', sendLandingFile('logo.png'));
+  });
   if (process.env.NODE_ENV === 'production' || process.argv.includes('--production')) {
-    app.use('/app', express.static(path.resolve('dist/client')));
-    app.get('/app', (_req: Request, res: Response) => { res.redirect(308, '/app/'); });
-    app.get('/app/*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve('dist/client', 'index.html'));
+    app.use(express.static(appDist, { index: false }));
+    app.get(['/', '/index.html'], (_req: Request, res: Response) => {
+      res.sendFile(path.join(appDist, 'index.html'));
+    });
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(path.join(appDist, 'index.html'));
     });
   } else {
     const vite = await createViteServer({

@@ -91,21 +91,25 @@ export function createWorker(assets: Record<string, Asset>) {
       return new Response(`data: ${JSON.stringify({ text })}\n\ndata: {"done":true}\n\n`, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }
     if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
-    if (path === '/app') return new Response(null, { status: 308, headers: { Location: '/app/' + url.search } });
-    if (path === '/sw.js' && assets['/legacy/sw.js']) return sendAsset(request, assets['/legacy/sw.js'], '/legacy/sw.js');
-    if (path === '/' && url.searchParams.has('section')) return new Response(null, { status: 308, headers: { Location: '/app/' + url.search } });
-    if (path === '/' || path === '/index.html') {
+    const redirect = (location: string) => new Response(null, { status: 308, headers: { Location: location } });
+    if (path === '/download') return redirect('/download/' + url.search);
+    if (path === '/download/' || path === '/download/index.html') {
       const landing = assets['/landing/index.html'];
-      return landing ? sendAsset(request, landing, '/landing/index.html') : sendAsset(request, assets['/index.html'], '/index.html');
+      return landing ? sendAsset(request, landing, '/landing/index.html') : new Response('Not found', { status: 404 });
     }
-    const landingFiles: Record<string, string> = { '/style.css': '/landing/style.css', '/logo.png': '/landing/logo.png' };
+    const landingFiles: Record<string, string> = {
+      '/download/style.css': '/landing/style.css',
+      '/download/logo.png': '/landing/logo.png',
+    };
     const landingPath = landingFiles[path];
     if (landingPath && assets[landingPath]) return sendAsset(request, assets[landingPath], landingPath);
-    if (path.startsWith('/app/')) {
-      const appPath = path.slice('/app'.length);
-      const asset = assets[appPath] || (!appPath.split('/').at(-1)?.includes('.') ? assets['/index.html'] : null);
-      return sendAsset(request, asset, appPath);
-    }
-    return new Response('Not found', { status: 404 });
+    if (path.startsWith('/download/')) return new Response('Not found', { status: 404 });
+    if (path === '/app/sw.js' && assets['/legacy/sw.js']) return sendAsset(request, assets['/legacy/sw.js'], '/legacy/sw.js');
+    if (path === '/app' || path === '/app/') return redirect('/' + url.search);
+    if (path.startsWith('/app/')) return redirect('/' + path.slice('/app/'.length) + url.search);
+    const assetPath = path === '/' ? '/index.html' : path;
+    const asset = assets[assetPath] || (!path.split('/').at(-1)?.includes('.') && path !== '/download' ? assets['/index.html'] : null);
+    if (!asset) return new Response('Not found', { status: 404 });
+    return sendAsset(request, asset, assetPath);
   } };
 }
